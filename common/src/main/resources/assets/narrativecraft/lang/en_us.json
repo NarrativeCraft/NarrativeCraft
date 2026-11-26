@@ -18,6 +18,16 @@
 
   "narrativecraft.studio.layout.outliner": "Outliner",
   "narrativecraft.studio.layout.assets": "Assets",
+
+  "narrativecraft.studio.assets.ctx.open": "Open",
+  "narrativecraft.studio.assets.ctx.cut": "Cut",
+  "narrativecraft.studio.assets.ctx.copy": "Copy",
+  "narrativecraft.studio.assets.ctx.paste": "Paste",
+  "narrativecraft.studio.assets.ctx.rename": "Rename",
+  "narrativecraft.studio.assets.ctx.delete": "Delete",
+  "narrativecraft.studio.assets.ctx.new_folder": "New Folder",
+  "narrativecraft.studio.assets.ctx.new_file": "New File",
+  "narrativecraft.studio.assets.ctx.refresh": "Refresh",
   "narrativecraft.studio.layout.console": "Console",
   "narrativecraft.studio.layout.inspector": "Inspector",
 

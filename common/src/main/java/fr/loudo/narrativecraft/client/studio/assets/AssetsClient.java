@@ -27,6 +27,7 @@ import fr.loudo.narrativecraft.api.util.Icons;
 import fr.loudo.narrativecraft.client.imgui.ImGuiRenderableClient;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.studio.shortcut.StudioShortcutsClient;
+import fr.loudo.narrativecraft.client.studio.ui.AssetsContextMenu;
 import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.studio.assets.Assets;
 import fr.loudo.narrativecraft.studio.assets.Tree;
@@ -39,7 +40,10 @@ public class AssetsClient implements ImGuiRenderableClient {
 
     private static final int BASE_FLAGS = ImGuiTreeNodeFlags.SpanAvailWidth | ImGuiTreeNodeFlags.DrawLinesToNodes;
 
+    private final AssetsContextMenu contextMenu = new AssetsContextMenu();
+
     private Tree root;
+    private Tree selected;
     private String hash = "";
 
     @Override
@@ -49,6 +53,7 @@ public class AssetsClient implements ImGuiRenderableClient {
         for (Tree tree : root.getChild().stream().sorted(Assets.ORDER).toList()) {
             renderTree(tree);
         }
+        contextMenu.render(io);
     }
 
     private void renderRefreshButton() {
@@ -71,10 +76,18 @@ public class AssetsClient implements ImGuiRenderableClient {
             flags |= ImGuiTreeNodeFlags.Leaf | ImGuiTreeNodeFlags.NoTreePushOnOpen;
         }
 
+        if (tree == selected) {
+            flags |= ImGuiTreeNodeFlags.Selected;
+        }
         boolean open = ImGui.treeNodeEx("/" + tree.getPath(), flags, tree.resolveName());
+        if ((ImGui.isItemClicked(ImGuiMouseButton.Left) || ImGui.isItemClicked(ImGuiMouseButton.Right))
+                && !ImGui.isItemToggledOpen()) {
+            selected = tree;
+        }
         if (ImGui.isItemHovered() && ImGui.isMouseDoubleClicked(ImGuiMouseButton.Left) && !ImGui.isItemToggledOpen()) {
             Services.PACKET.sendToServer(new C2SRequestOpenFile(tree.getPath()));
         }
+        contextMenu.renderItemPopup(tree);
         if (!open || !tree.isDirectory()) return;
 
         for (Tree child : tree.getChild().stream().sorted(Assets.ORDER).toList()) {

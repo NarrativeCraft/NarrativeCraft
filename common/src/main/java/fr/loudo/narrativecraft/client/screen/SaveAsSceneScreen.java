@@ -120,7 +120,8 @@ public class SaveAsSceneScreen extends Screen implements ImGuiRenderableClient {
     private boolean sceneExists(Tree directory) {
         if (directory == null) return false;
         String name = sceneName() + SceneFiles.FORMAT;
-        return directory.getChild().stream().anyMatch(tree -> !tree.isDirectory() && tree.getName().equals(name));
+        return directory.getChild().stream()
+                .anyMatch(tree -> !tree.isDirectory() && tree.getName().equals(name));
     }
 
     private void renderPathBar(Tree directory) {
