@@ -72,6 +72,7 @@ public class PacketRegisterFabric {
         PayloadTypeRegistry.clientboundPlay().registerLarge(S2CInitTree.TYPE, S2CInitTree.STREAM_CODEC, 5_242_880);
         PayloadTypeRegistry.clientboundPlay()
                 .registerLarge(S2COpenScene.TYPE, S2COpenScene.STREAM_CODEC, S2COpenScene.MAX_SIZE);
+        PayloadTypeRegistry.clientboundPlay().register(S2CToast.TYPE, S2CToast.STREAM_CODEC);
     }
 
     public static void clientRegister() {
@@ -79,5 +80,7 @@ public class PacketRegisterFabric {
                 S2CInitTree.TYPE, (packet, context) -> ClientPacketHandler.initTree(packet));
         ClientPlayNetworking.registerGlobalReceiver(
                 S2COpenScene.TYPE, (packet, context) -> ClientPacketHandler.openScene(packet));
+        ClientPlayNetworking.registerGlobalReceiver(
+                S2CToast.TYPE, (packet, context) -> ClientPacketHandler.toast(packet));
     }
 }

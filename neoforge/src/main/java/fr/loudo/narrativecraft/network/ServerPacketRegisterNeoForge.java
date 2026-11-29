@@ -67,5 +67,7 @@ public class ServerPacketRegisterNeoForge {
                 S2COpenScene.TYPE,
                 S2COpenScene.STREAM_CODEC,
                 (packet, context) -> ClientPacketHandler.openScene(packet));
+        registrar.playToClient(
+                S2CToast.TYPE, S2CToast.STREAM_CODEC, (packet, context) -> ClientPacketHandler.toast(packet));
     }
 }

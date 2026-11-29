@@ -26,10 +26,13 @@ package fr.loudo.narrativecraft.client.network.handlers;
 import com.google.common.hash.Hashing;
 import com.google.gson.JsonParser;
 import fr.loudo.narrativecraft.client.studio.NarrativeStudioClient;
+import fr.loudo.narrativecraft.client.studio.ui.DefaultTheme;
+import fr.loudo.narrativecraft.client.studio.ui.ToastClient;
 import fr.loudo.narrativecraft.narrative.scene.Scene;
 import fr.loudo.narrativecraft.narrative.scene.SceneIO;
 import fr.loudo.narrativecraft.network.S2CInitTree;
 import fr.loudo.narrativecraft.network.S2COpenScene;
+import fr.loudo.narrativecraft.network.S2CToast;
 import fr.loudo.narrativecraft.studio.assets.TreeIO;
 import java.nio.charset.StandardCharsets;
 
@@ -50,5 +53,13 @@ public class ClientPacketHandler {
         if (scene == null) return;
 
         NarrativeStudioClient.getInstance().getTabsManager().open(scene);
+    }
+
+    public static void toast(S2CToast packet) {
+        int color =
+                switch (packet.toastType()) {
+                    case ERROR -> DefaultTheme.ERROR;
+                };
+        ToastClient.show(packet.message().getString(), color);
     }
 }

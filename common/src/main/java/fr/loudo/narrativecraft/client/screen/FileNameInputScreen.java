@@ -23,6 +23,7 @@
 
 package fr.loudo.narrativecraft.client.screen;
 
+import fr.loudo.narrativecraft.client.studio.ui.DefaultTheme;
 import fr.loudo.narrativecraft.studio.assets.Tree;
 import fr.loudo.narrativecraft.util.ModTranslation;
 import imgui.ImGui;
@@ -52,7 +53,7 @@ public class FileNameInputScreen extends TextInputScreen {
         String message = ModTranslation.message(
                         "studio.assets.already_exists." + key, text.get().trim())
                 .getString();
-        ImGui.pushStyleColor(ImGuiCol.Text, 1.0F, 0.35F, 0.35F, 1.0F);
+        ImGui.pushStyleColor(ImGuiCol.Text, DefaultTheme.ERROR);
         ImGui.textWrapped(message);
         ImGui.popStyleColor();
     }

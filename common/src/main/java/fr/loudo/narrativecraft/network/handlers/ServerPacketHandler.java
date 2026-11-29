@@ -32,10 +32,12 @@ import fr.loudo.narrativecraft.files.SceneFiles;
 import fr.loudo.narrativecraft.log.PlayerActionLogger;
 import fr.loudo.narrativecraft.narrative.scene.Scene;
 import fr.loudo.narrativecraft.network.S2CInitTree;
+import fr.loudo.narrativecraft.network.S2CToast;
 import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.registry.FileActionRegistryImpl;
 import fr.loudo.narrativecraft.studio.NarrativeStudio;
 import fr.loudo.narrativecraft.studio.assets.TreeIO;
+import fr.loudo.narrativecraft.util.ModTranslation;
 import fr.loudo.narrativecraft.util.Util;
 import java.io.File;
 import java.io.IOException;
@@ -126,26 +128,42 @@ public class ServerPacketHandler {
         if (!hasPermission(player)) return;
         String relativePath = packet.parent() + "/" + packet.name();
         File parent = NarrativeFiles.resolveByRelative(packet.parent());
+        String kind = packet.isDir() ? "folder" : "file";
         if (!NarrativeFiles.isValidName(packet.name()) || parent == null || !parent.isDirectory()) {
             refuse(player, "create " + (packet.isDir() ? "directory" : "file"), relativePath);
+            toastError(player, "studio.assets.create_failed.invalid", packet.name());
             return;
         }
         File file = new File(parent, packet.name());
-        if (file.exists()) return;
+        if (file.exists()) {
+            toastError(player, "studio.assets.already_exists." + kind, packet.name());
+            return;
+        }
 
+        boolean created;
         if (packet.isDir()) {
-            if (file.mkdir()) {
+            created = file.mkdir();
+            if (created) {
                 PlayerActionLogger.log(player, "Created directory {}", relativePath);
             }
         } else {
             try {
-                file.createNewFile();
+                created = file.createNewFile();
             } catch (IOException e) {
                 NarrativeCraftMod.LOGGER.error("Failed to create file {}!", file.getName());
+                created = false;
             }
+        }
+        if (!created) {
+            toastError(player, "studio.assets.create_failed." + kind, packet.name());
+            return;
         }
 
         NarrativeFiles.refreshTreeForPlayer(player);
+    }
+
+    private static void toastError(ServerPlayer player, String translationKey, Object... args) {
+        Services.PACKET.sendToPlayer(player, S2CToast.error(ModTranslation.message(translationKey, args)));
     }
 
     private static boolean hasPermission(ServerPlayer player) {
