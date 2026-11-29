@@ -25,7 +25,7 @@ package fr.loudo.narrativecraft.client.studio.ui;
 
 import fr.loudo.narrativecraft.api.util.Icons;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
-import fr.loudo.narrativecraft.client.screen.TextInputScreen;
+import fr.loudo.narrativecraft.client.screen.FileNameInputScreen;
 import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.studio.assets.Tree;
 import fr.loudo.narrativecraft.util.ModTranslation;
@@ -61,14 +61,11 @@ public class AssetsContextMenu {
     private void renderNewMenu(Tree dir) {
         if (!ImGui.beginMenu(label(Icons.PLUS, "new"))) return;
         if (ImGui.menuItem(label(Icons.FOLDER_PLUS, "new_folder"))) {
-            Minecraft.getInstance().gui.setScreen(new TextInputScreen(Component.literal("Create folder"), (name) -> {
-                Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, true));
-            }));
-        }
-        if (ImGui.menuItem(label(Icons.FILE, "new_file"))) {
-            Minecraft.getInstance().gui.setScreen(new TextInputScreen(Component.literal("Create file"), (name) -> {
-                Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, false));
-            }));
+            Minecraft.getInstance()
+                    .gui
+                    .setScreen(new FileNameInputScreen(Component.literal("Create folder"), dir, (name) -> {
+                        Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, true));
+                    }));
         }
         ImGui.endMenu();
     }

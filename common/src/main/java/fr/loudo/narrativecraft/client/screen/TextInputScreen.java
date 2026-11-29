@@ -44,7 +44,7 @@ public class TextInputScreen extends Screen implements ImGuiRenderableClient {
             ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings;
 
     private final Consumer<String> onConfirm;
-    private final ImString text = new ImString(256);
+    protected final ImString text = new ImString(256);
 
     public TextInputScreen(Component title, Consumer<String> onConfirm) {
         super(title);
@@ -63,6 +63,7 @@ public class TextInputScreen extends Screen implements ImGuiRenderableClient {
         if (!ImGui.beginPopupModal(popupId, POPUP_FLAGS)) return;
 
         boolean confirmed = renderInput();
+        renderExtraSentences();
         confirmed |= renderButtons();
         if (confirmed && isTextValid()) {
             close();
@@ -81,6 +82,8 @@ public class TextInputScreen extends Screen implements ImGuiRenderableClient {
                 && (ImGui.isKeyPressed(ImGuiKey.Enter) || ImGui.isKeyPressed(ImGuiKey.KeypadEnter));
     }
 
+    protected void renderExtraSentences() {}
+
     private boolean renderButtons() {
         String cancel = ModTranslation.message("ui.cancel").getString();
         String confirm = ModTranslation.message("ui.confirm").getString();
@@ -97,7 +100,7 @@ public class TextInputScreen extends Screen implements ImGuiRenderableClient {
         return clicked;
     }
 
-    private boolean isTextValid() {
+    protected boolean isTextValid() {
         return !text.get().isBlank();
     }
 

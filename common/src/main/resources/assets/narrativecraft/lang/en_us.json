@@ -32,7 +32,6 @@
   "narrativecraft.studio.assets.ctx.delete": "Delete",
   "narrativecraft.studio.assets.ctx.new": "New",
   "narrativecraft.studio.assets.ctx.new_folder": "Folder",
-  "narrativecraft.studio.assets.ctx.new_file": "File",
   "narrativecraft.studio.assets.ctx.refresh": "Refresh",
   "narrativecraft.studio.layout.console": "Console",
   "narrativecraft.studio.layout.inspector": "Inspector",
@@ -45,5 +44,8 @@
   "narrativecraft.studio.save_scene.file": "File:",
   "narrativecraft.studio.save_scene.overwrite.title": "Overwrite Scene",
   "narrativecraft.studio.save_scene.overwrite.message": "A scene named \"%s\" already exists in this folder. Do you want to overwrite it?",
-  "narrativecraft.studio.save_scene.overwrite.confirm": "Overwrite"
+  "narrativecraft.studio.save_scene.overwrite.confirm": "Overwrite",
+
+  "narrativecraft.studio.assets.already_exists.folder": "The folder \"%s\" already exists.",
+  "narrativecraft.studio.assets.already_exists.file": "This file \"%s\" already exists."
 }

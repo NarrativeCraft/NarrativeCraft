@@ -26,9 +26,8 @@ package fr.loudo.narrativecraft.files;
 import fr.loudo.narrativecraft.network.S2CInitTree;
 import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.studio.assets.TreeIO;
-import net.minecraft.server.level.ServerPlayer;
-
 import java.io.File;
+import net.minecraft.server.level.ServerPlayer;
 
 public class NarrativeFiles {
 
