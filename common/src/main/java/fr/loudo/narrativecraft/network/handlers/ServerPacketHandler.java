@@ -29,6 +29,7 @@ import fr.loudo.narrativecraft.NarrativeCraftMod;
 import fr.loudo.narrativecraft.client.network.*;
 import fr.loudo.narrativecraft.files.NarrativeFiles;
 import fr.loudo.narrativecraft.files.SceneFiles;
+import fr.loudo.narrativecraft.log.PlayerActionLogger;
 import fr.loudo.narrativecraft.narrative.scene.Scene;
 import fr.loudo.narrativecraft.network.S2CInitTree;
 import fr.loudo.narrativecraft.platform.Services;
@@ -122,7 +123,9 @@ public class ServerPacketHandler {
         if (file.exists()) return;
 
         if (packet.isDir()) {
-            file.mkdir();
+            if (file.mkdir()) {
+                PlayerActionLogger.log(player, "Created directory {}", packet.parent() + "/" + packet.name());
+            }
         } else {
             try {
                 file.createNewFile();
