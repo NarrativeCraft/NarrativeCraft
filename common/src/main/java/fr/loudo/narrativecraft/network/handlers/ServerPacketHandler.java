@@ -50,7 +50,7 @@ import net.minecraft.server.permissions.Permissions;
 public class ServerPacketHandler {
 
     public static void freezeWorld(C2SFreezeWorld packet, ServerPlayer player) {
-        if (!player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return;
+        if (!hasPermission(player)) return;
         ServerTickRateManager tickRateManager = player.level().getServer().tickRateManager();
         if (packet.state()) {
             if (tickRateManager.isSprinting()) tickRateManager.stopSprinting();
@@ -60,7 +60,7 @@ public class ServerPacketHandler {
     }
 
     public static void studioToggle(C2SStudioToggle packet, ServerPlayer player) {
-        if (!player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return;
+        if (!hasPermission(player)) return;
         if (!packet.isEntering()) {
             NarrativeStudio.getInstance().removePlayer(player);
             return;
@@ -69,7 +69,7 @@ public class ServerPacketHandler {
     }
 
     public static void requestTree(C2SRequestTree packet, ServerPlayer player) {
-        if (!player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return;
+        if (!hasPermission(player)) return;
         String treeJson = TreeIO.serialize(
                         NarrativeFiles.getInstance().getAssets().generateTree())
                 .toString();
@@ -83,7 +83,7 @@ public class ServerPacketHandler {
     }
 
     public static void saveScene(C2SSaveScene packet, ServerPlayer player) {
-        if (!player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return;
+        if (!hasPermission(player)) return;
         SceneFiles sceneFiles = NarrativeFiles.getInstance().getSceneFiles();
         Scene scene;
         try {
@@ -95,19 +95,23 @@ public class ServerPacketHandler {
                     "Received an invalid scene from {}", player.getName().getString(), e);
             return;
         }
-        if (!sceneFiles.isValidPath(packet.directory(), scene.getName())) {
-            NarrativeCraftMod.LOGGER.error(
-                    "Refused to save scene {} in {}: invalid path", scene.getName(), packet.directory());
+        File directory = NarrativeFiles.resolveByRelative(packet.directory());
+        if (!NarrativeFiles.isValidName(scene.getName()) || directory == null || !directory.isDirectory()) {
+            refuse(player, "save scene " + scene.getName(), packet.directory());
             return;
         }
-        Path directory = packet.directory().isEmpty() ? null : Path.of(packet.directory());
-        if (!sceneFiles.save(scene, directory)) return;
+        Path relative = packet.directory().isEmpty() ? null : Path.of(packet.directory());
+        if (!sceneFiles.save(scene, relative)) return;
         NarrativeFiles.refreshTreeForPlayer(player);
     }
 
     public static void requestOpenFile(C2SRequestOpenFile packet, ServerPlayer player) {
-        if (!player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return;
+        if (!hasPermission(player)) return;
         File file = NarrativeFiles.resolveByRelative(packet.path());
+        if (file == null || !file.isFile()) {
+            refuse(player, "open file", packet.path());
+            return;
+        }
         BiConsumer<ServerPlayer, String> action =
                 FileActionRegistryImpl.getInstance().getAction(Util.getFileExtension(file));
         if (action == null) return;
@@ -119,12 +123,19 @@ public class ServerPacketHandler {
     }
 
     public static void requestFileCreation(C2SRequestFileCreation packet, ServerPlayer player) {
-        File file = NarrativeFiles.resolveByRelative(packet.parent() + "/" + packet.name());
+        if (!hasPermission(player)) return;
+        String relativePath = packet.parent() + "/" + packet.name();
+        File parent = NarrativeFiles.resolveByRelative(packet.parent());
+        if (!NarrativeFiles.isValidName(packet.name()) || parent == null || !parent.isDirectory()) {
+            refuse(player, "create " + (packet.isDir() ? "directory" : "file"), relativePath);
+            return;
+        }
+        File file = new File(parent, packet.name());
         if (file.exists()) return;
 
         if (packet.isDir()) {
             if (file.mkdir()) {
-                PlayerActionLogger.log(player, "Created directory {}", packet.parent() + "/" + packet.name());
+                PlayerActionLogger.log(player, "Created directory {}", relativePath);
             }
         } else {
             try {
@@ -135,5 +146,18 @@ public class ServerPacketHandler {
         }
 
         NarrativeFiles.refreshTreeForPlayer(player);
+    }
+
+    private static boolean hasPermission(ServerPlayer player) {
+        if (player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return true;
+        return false;
+    }
+
+    private static void refuse(ServerPlayer player, String action, String path) {
+        NarrativeCraftMod.LOGGER.warn(
+                "Refused to {} for {}: invalid path {}",
+                action,
+                player.getName().getString(),
+                path);
     }
 }

@@ -27,6 +27,8 @@ import fr.loudo.narrativecraft.network.S2CInitTree;
 import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.studio.assets.TreeIO;
 import java.io.File;
+import java.io.IOException;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerPlayer;
 
 public class NarrativeFiles {
@@ -39,8 +41,23 @@ public class NarrativeFiles {
     private SceneFiles sceneFiles;
     private AssetsFile assetsFile;
 
+    @Nullable
     public static File resolveByRelative(String relativePath) {
-        return new File(INSTANCE.narrativeFolder, relativePath);
+        if (relativePath.indexOf('\0') >= 0) return null;
+        try {
+            File root = INSTANCE.narrativeFolder.getCanonicalFile();
+            File target = new File(root, relativePath).getCanonicalFile();
+            return target.toPath().startsWith(root.toPath()) ? target : null;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    public static boolean isValidName(String name) {
+        return !name.isBlank()
+                && !name.equals(".")
+                && !name.equals("..")
+                && name.chars().noneMatch(c -> c == '/' || c == '\\' || c == '\0');
     }
 
     /**
