@@ -24,6 +24,7 @@
 package fr.loudo.narrativecraft.network;
 
 import fr.loudo.narrativecraft.client.network.C2SFreezeWorld;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.network.C2SRequestTree;
 import fr.loudo.narrativecraft.client.network.C2SSaveScene;
@@ -56,6 +57,12 @@ public class PacketRegisterFabric {
         ServerPlayNetworking.registerGlobalReceiver(
                 C2SRequestOpenFile.TYPE,
                 (packet, context) -> ServerPacketHandler.requestOpenFile(packet, context.player()));
+
+        PayloadTypeRegistry.serverboundPlay()
+                .register(C2SRequestFileCreation.TYPE, C2SRequestFileCreation.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SRequestFileCreation.TYPE,
+                (packet, context) -> ServerPacketHandler.requestFileCreation(packet, context.player()));
 
         PayloadTypeRegistry.serverboundPlay()
                 .registerLarge(C2SSaveScene.TYPE, C2SSaveScene.STREAM_CODEC, C2SSaveScene.MAX_SIZE);

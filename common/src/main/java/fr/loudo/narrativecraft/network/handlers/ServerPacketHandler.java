@@ -101,11 +101,7 @@ public class ServerPacketHandler {
         }
         Path directory = packet.directory().isEmpty() ? null : Path.of(packet.directory());
         if (!sceneFiles.save(scene, directory)) return;
-        Services.PACKET.sendToPlayer(
-                player,
-                new S2CInitTree(TreeIO.serialize(
-                                NarrativeFiles.getInstance().getAssets().generateTree())
-                        .toString()));
+        NarrativeFiles.refreshTreeForPlayer(player);
     }
 
     public static void requestOpenFile(C2SRequestOpenFile packet, ServerPlayer player) {
@@ -119,5 +115,22 @@ public class ServerPacketHandler {
         } catch (IOException e) {
             NarrativeCraftMod.LOGGER.error("Failed to open file {}!", file.getName());
         }
+    }
+
+    public static void requestFileCreation(C2SRequestFileCreation packet, ServerPlayer player) {
+        File file = NarrativeFiles.resolveByRelative(packet.parent() + "/" + packet.name());
+        if (file.exists()) return;
+
+        if (packet.isDir()) {
+            file.mkdir();
+        } else {
+            try {
+                file.createNewFile();
+            } catch (IOException e) {
+                NarrativeCraftMod.LOGGER.error("Failed to create file {}!", file.getName());
+            }
+        }
+
+        NarrativeFiles.refreshTreeForPlayer(player);
     }
 }

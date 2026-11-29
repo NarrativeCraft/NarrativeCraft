@@ -23,6 +23,11 @@
 
 package fr.loudo.narrativecraft.files;
 
+import fr.loudo.narrativecraft.network.S2CInitTree;
+import fr.loudo.narrativecraft.platform.Services;
+import fr.loudo.narrativecraft.studio.assets.TreeIO;
+import net.minecraft.server.level.ServerPlayer;
+
 import java.io.File;
 
 public class NarrativeFiles {
@@ -37,6 +42,18 @@ public class NarrativeFiles {
 
     public static File resolveByRelative(String relativePath) {
         return new File(INSTANCE.narrativeFolder, relativePath);
+    }
+
+    /**
+     * Refresh the assets tree for a player while in studio mode
+     * @param player the player to refresh the tree
+     */
+    public static void refreshTreeForPlayer(ServerPlayer player) {
+        Services.PACKET.sendToPlayer(
+                player,
+                new S2CInitTree(TreeIO.serialize(
+                                NarrativeFiles.getInstance().getAssets().generateTree())
+                        .toString()));
     }
 
     private NarrativeFiles() {}

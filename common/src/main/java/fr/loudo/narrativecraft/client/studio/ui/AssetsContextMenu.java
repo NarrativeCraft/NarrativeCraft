@@ -24,39 +24,53 @@
 package fr.loudo.narrativecraft.client.studio.ui;
 
 import fr.loudo.narrativecraft.api.util.Icons;
-import fr.loudo.narrativecraft.client.imgui.ImGuiRenderableClient;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
+import fr.loudo.narrativecraft.client.screen.TextInputScreen;
+import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.studio.assets.Tree;
 import fr.loudo.narrativecraft.util.ModTranslation;
 import imgui.ImGui;
-import imgui.ImGuiIO;
 import imgui.flag.ImGuiPopupFlags;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
-public class AssetsContextMenu implements ImGuiRenderableClient {
+public class AssetsContextMenu {
 
     private static final String EMPTY_POPUP = "assets_ctx_empty";
 
     private static final int EMPTY_FLAGS = ImGuiPopupFlags.NoOpenOverItems;
 
-    @Override
-    public void render(ImGuiIO io) {
-        renderEmptyPopup();
-    }
-
     public void renderItemPopup(Tree tree) {
         if (!ImGui.beginPopupContextItem()) return;
+        renderNewMenu(tree.isDirectory() ? tree : tree.getParent());
+        ImGui.separator();
         ImGui.menuItem(label(Icons.PEN, "rename"));
         ImGui.separator();
         ImGui.menuItem(label(Icons.TRASH, "delete"));
         ImGui.endPopup();
     }
 
-    private void renderEmptyPopup() {
+    public void renderEmptyPopup(Tree root) {
         if (!ImGui.beginPopupContextWindow(EMPTY_POPUP, EMPTY_FLAGS)) return;
-        ImGui.menuItem(label(Icons.FOLDER_PLUS, "new_folder"));
-        ImGui.menuItem(label(Icons.FILE, "new_file"));
+        renderNewMenu(root);
         ImGui.separator();
         ImGui.menuItem(label(Icons.ROTATE_LEFT, "refresh"));
         ImGui.endPopup();
+    }
+
+    private void renderNewMenu(Tree dir) {
+        if (!ImGui.beginMenu(label(Icons.PLUS, "new"))) return;
+        if (ImGui.menuItem(label(Icons.FOLDER_PLUS, "new_folder"))) {
+            Minecraft.getInstance().gui.setScreen(new TextInputScreen(Component.literal("Create folder"), (name) -> {
+                Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, true));
+            }));
+        }
+        if (ImGui.menuItem(label(Icons.FILE, "new_file"))) {
+            Minecraft.getInstance().gui.setScreen(new TextInputScreen(Component.literal("Create file"), (name) -> {
+                Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, false));
+            }));
+        }
+        ImGui.endMenu();
     }
 
     private String label(String icon, String key) {

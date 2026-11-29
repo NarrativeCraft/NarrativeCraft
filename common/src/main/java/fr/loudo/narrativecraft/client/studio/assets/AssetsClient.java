@@ -53,7 +53,7 @@ public class AssetsClient implements ImGuiRenderableClient {
         for (Tree tree : root.getChild().stream().sorted(Assets.ORDER).toList()) {
             renderTree(tree);
         }
-        contextMenu.render(io);
+        contextMenu.renderEmptyPopup(root);
     }
 
     private void renderRefreshButton() {

@@ -46,7 +46,7 @@ public class FileMenu implements NarrativeMenuClient {
     @Override
     public void render() {
         if (ImGui.menuItem(
-                ModTranslation.message("studio.menu.file.save").getString(),
+                ModTranslation.message("ui.save").getString(),
                 StudioShortcutsClient.hint(StudioShortcutsClient.SAVE))) {
             StudioShortcutsClient.SAVE.run();
         }

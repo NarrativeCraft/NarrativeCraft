@@ -24,6 +24,7 @@
 package fr.loudo.narrativecraft.network;
 
 import fr.loudo.narrativecraft.client.network.C2SFreezeWorld;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.network.C2SRequestTree;
 import fr.loudo.narrativecraft.client.network.C2SSaveScene;
@@ -52,6 +53,10 @@ public class ServerPacketRegisterNeoForge {
                 C2SRequestOpenFile.TYPE,
                 C2SRequestOpenFile.STREAM_CODEC,
                 (packet, context) -> ServerPacketHandler.requestOpenFile(packet, (ServerPlayer) context.player()));
+        registrar.playToServer(
+                C2SRequestFileCreation.TYPE,
+                C2SRequestFileCreation.STREAM_CODEC,
+                (packet, context) -> ServerPacketHandler.requestFileCreation(packet, (ServerPlayer) context.player()));
         registrar.playToServer(
                 C2SSaveScene.TYPE,
                 C2SSaveScene.STREAM_CODEC,

@@ -1,5 +1,10 @@
 {
   "key.category.narrativecraft.main": "NarrativeCraft",
+
+  "narrativecraft.ui.cancel": "Cancel",
+  "narrativecraft.ui.confirm": "Confirm",
+  "narrativecraft.ui.save": "Save",
+
   "narrativecraft.key.studio_toggle": "Toggle Studio",
   "narrativecraft.studio.menu.file": "File",
   "narrativecraft.studio.menu.file.save": "Save",
@@ -25,8 +30,9 @@
   "narrativecraft.studio.assets.ctx.paste": "Paste",
   "narrativecraft.studio.assets.ctx.rename": "Rename",
   "narrativecraft.studio.assets.ctx.delete": "Delete",
-  "narrativecraft.studio.assets.ctx.new_folder": "New Folder",
-  "narrativecraft.studio.assets.ctx.new_file": "New File",
+  "narrativecraft.studio.assets.ctx.new": "New",
+  "narrativecraft.studio.assets.ctx.new_folder": "Folder",
+  "narrativecraft.studio.assets.ctx.new_file": "File",
   "narrativecraft.studio.assets.ctx.refresh": "Refresh",
   "narrativecraft.studio.layout.console": "Console",
   "narrativecraft.studio.layout.inspector": "Inspector",
@@ -37,8 +43,6 @@
   "narrativecraft.studio.save_scene.path": "Path:",
   "narrativecraft.studio.save_scene.entries": "Directories & Files:",
   "narrativecraft.studio.save_scene.file": "File:",
-  "narrativecraft.studio.save_scene.save": "Save",
-  "narrativecraft.studio.save_scene.cancel": "Cancel",
   "narrativecraft.studio.save_scene.overwrite.title": "Overwrite Scene",
   "narrativecraft.studio.save_scene.overwrite.message": "A scene named \"%s\" already exists in this folder. Do you want to overwrite it?",
   "narrativecraft.studio.save_scene.overwrite.confirm": "Overwrite"
