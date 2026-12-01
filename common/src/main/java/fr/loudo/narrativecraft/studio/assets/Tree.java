@@ -87,6 +87,14 @@ public class Tree {
         return name;
     }
 
+    public String getNameWithoutExtension() {
+        return name.substring(0, name.length() - getExtension().length());
+    }
+
+    public String getExtension() {
+        return directory ? "" : Util.getFileExtension(name);
+    }
+
     public String resolveName() {
         String icon;
         if (directory) {

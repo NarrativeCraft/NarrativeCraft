@@ -27,6 +27,7 @@ import com.google.common.hash.Hashing;
 import com.google.gson.JsonParser;
 import fr.loudo.narrativecraft.NarrativeCraftMod;
 import fr.loudo.narrativecraft.client.network.*;
+import fr.loudo.narrativecraft.files.FileRenameService;
 import fr.loudo.narrativecraft.files.NarrativeFiles;
 import fr.loudo.narrativecraft.files.SceneFiles;
 import fr.loudo.narrativecraft.log.PlayerActionLogger;
@@ -160,6 +161,30 @@ public class ServerPacketHandler {
         }
 
         NarrativeFiles.refreshTreeForPlayer(player);
+    }
+
+    public static void requestFileRename(C2SRequestFileRename packet, ServerPlayer player) {
+        if (!hasPermission(player)) return;
+
+        File source = NarrativeFiles.resolveByRelative(packet.path());
+        String kind = source != null && source.isDirectory() ? "folder" : "file";
+        FileRenameService.Result result = FileRenameService.rename(packet.path(), packet.newName());
+        switch (result.status()) {
+            case SUCCESS -> {
+                PlayerActionLogger.log(player, "Renamed {} to {}", packet.path(), packet.newName());
+                if (result.clientUpdate() != null) {
+                    Services.PACKET.sendToPlayer(player, result.clientUpdate());
+                }
+                NarrativeFiles.refreshTreeForPlayer(player);
+            }
+            case INVALID -> {
+                refuse(player, "rename to " + packet.newName(), packet.path());
+                toastError(player, "studio.assets.rename_failed.invalid", packet.newName());
+            }
+            case EXTENSION_CHANGED -> toastError(player, "studio.assets.rename_failed.extension", packet.newName());
+            case ALREADY_EXISTS -> toastError(player, "studio.assets.already_exists." + kind, packet.newName());
+            case FAILED -> toastError(player, "studio.assets.rename_failed." + kind, packet.newName());
+        }
     }
 
     private static void toastError(ServerPlayer player, String translationKey, Object... args) {

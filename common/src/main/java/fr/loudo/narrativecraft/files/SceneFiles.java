@@ -46,12 +46,15 @@ public class SceneFiles implements FileData<Scene> {
     }
 
     public boolean save(Scene scene, @Nullable Path path) {
+        return write(scene, sceneFile(scene, path));
+    }
+
+    public boolean write(Scene scene, File file) {
         Gson gson = new Gson();
-        File file = sceneFile(scene, path);
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
             gson.toJson(io().write(scene), writer);
         } catch (JsonIOException | IOException e) {
-            NarrativeCraftMod.LOGGER.error("Failed to save scene {}", path, e);
+            NarrativeCraftMod.LOGGER.error("Failed to save scene {}", file, e);
             return false;
         }
         return true;

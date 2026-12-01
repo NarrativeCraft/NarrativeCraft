@@ -25,6 +25,7 @@ package fr.loudo.narrativecraft.client.studio.assets;
 
 import fr.loudo.narrativecraft.api.util.Icons;
 import fr.loudo.narrativecraft.client.imgui.ImGuiRenderableClient;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileRename;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.studio.shortcut.StudioShortcutsClient;
 import fr.loudo.narrativecraft.client.studio.ui.AssetsContextMenu;
@@ -33,17 +34,24 @@ import fr.loudo.narrativecraft.studio.assets.Assets;
 import fr.loudo.narrativecraft.studio.assets.Tree;
 import imgui.ImGui;
 import imgui.ImGuiIO;
+import imgui.flag.ImGuiInputTextFlags;
 import imgui.flag.ImGuiMouseButton;
 import imgui.flag.ImGuiTreeNodeFlags;
+import imgui.type.ImString;
 
 public class AssetsClient implements ImGuiRenderableClient {
 
     private static final int BASE_FLAGS = ImGuiTreeNodeFlags.SpanAvailWidth | ImGuiTreeNodeFlags.DrawLinesToNodes;
 
-    private final AssetsContextMenu contextMenu = new AssetsContextMenu();
+    private static final int RENAME_FLAGS = ImGuiInputTextFlags.EnterReturnsTrue | ImGuiInputTextFlags.AutoSelectAll;
+
+    private final AssetsContextMenu contextMenu = new AssetsContextMenu(this::startRename);
+    private final ImString renameBuffer = new ImString(256);
 
     private Tree root;
     private Tree selected;
+    private Tree renaming;
+    private boolean focusRename;
     private String hash = "";
 
     @Override
@@ -79,15 +87,20 @@ public class AssetsClient implements ImGuiRenderableClient {
         if (tree == selected) {
             flags |= ImGuiTreeNodeFlags.Selected;
         }
-        boolean open = ImGui.treeNodeEx("/" + tree.getPath(), flags, tree.resolveName());
-        if ((ImGui.isItemClicked(ImGuiMouseButton.Left) || ImGui.isItemClicked(ImGuiMouseButton.Right))
-                && !ImGui.isItemToggledOpen()) {
-            selected = tree;
+
+        boolean isRenaming = tree == renaming;
+        if (isRenaming) {
+            flags |= ImGuiTreeNodeFlags.AllowOverlap;
         }
-        if (ImGui.isItemHovered() && ImGui.isMouseDoubleClicked(ImGuiMouseButton.Left) && !ImGui.isItemToggledOpen()) {
-            Services.PACKET.sendToServer(new C2SRequestOpenFile(tree.getPath()));
+
+        boolean open = ImGui.treeNodeEx("/" + tree.getPath(), flags, isRenaming ? "" : tree.resolveName());
+
+        if (isRenaming) {
+            renderRenameInput(tree);
+        } else {
+            renderItemInteractions(tree);
         }
-        contextMenu.renderItemPopup(tree);
+
         if (!open || !tree.isDirectory()) return;
 
         for (Tree child : tree.getChild().stream().sorted(Assets.ORDER).toList()) {
@@ -96,12 +109,49 @@ public class AssetsClient implements ImGuiRenderableClient {
         ImGui.treePop();
     }
 
+    private void renderItemInteractions(Tree tree) {
+        if ((ImGui.isItemClicked(ImGuiMouseButton.Left) || ImGui.isItemClicked(ImGuiMouseButton.Right))
+                && !ImGui.isItemToggledOpen()) {
+            selected = tree;
+        }
+        if (ImGui.isItemHovered() && ImGui.isMouseDoubleClicked(ImGuiMouseButton.Left) && !ImGui.isItemToggledOpen()) {
+            Services.PACKET.sendToServer(new C2SRequestOpenFile(tree.getPath()));
+        }
+        contextMenu.renderItemPopup(tree);
+    }
+
+    private void renderRenameInput(Tree tree) {
+        ImGui.sameLine();
+        ImGui.setNextItemWidth(ImGui.getContentRegionAvailX());
+        if (focusRename) {
+            ImGui.setKeyboardFocusHere();
+            focusRename = false;
+        }
+        if (ImGui.inputText("##rename", renameBuffer, RENAME_FLAGS)) {
+            String newName = renameBuffer.get().strip();
+            if (!newName.isEmpty() && !newName.equals(tree.getNameWithoutExtension())) {
+                Services.PACKET.sendToServer(new C2SRequestFileRename(tree.getPath(), newName + tree.getExtension()));
+            }
+            renaming = null;
+        } else if (ImGui.isItemDeactivated()) {
+            renaming = null;
+        }
+    }
+
+    public void startRename(Tree tree) {
+        renaming = tree;
+        selected = tree;
+        renameBuffer.set(tree.getNameWithoutExtension());
+        focusRename = true;
+    }
+
     public Tree getRoot() {
         return root;
     }
 
     public void setRoot(Tree root) {
         this.root = root;
+        this.renaming = null;
     }
 
     public String getHash() {

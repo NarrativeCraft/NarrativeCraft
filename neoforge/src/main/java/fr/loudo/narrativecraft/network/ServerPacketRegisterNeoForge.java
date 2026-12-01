@@ -25,6 +25,7 @@ package fr.loudo.narrativecraft.network;
 
 import fr.loudo.narrativecraft.client.network.C2SFreezeWorld;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileRename;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.network.C2SRequestTree;
 import fr.loudo.narrativecraft.client.network.C2SSaveScene;
@@ -58,6 +59,10 @@ public class ServerPacketRegisterNeoForge {
                 C2SRequestFileCreation.STREAM_CODEC,
                 (packet, context) -> ServerPacketHandler.requestFileCreation(packet, (ServerPlayer) context.player()));
         registrar.playToServer(
+                C2SRequestFileRename.TYPE,
+                C2SRequestFileRename.STREAM_CODEC,
+                (packet, context) -> ServerPacketHandler.requestFileRename(packet, (ServerPlayer) context.player()));
+        registrar.playToServer(
                 C2SSaveScene.TYPE,
                 C2SSaveScene.STREAM_CODEC,
                 (packet, context) -> ServerPacketHandler.saveScene(packet, (ServerPlayer) context.player()));
@@ -67,6 +72,10 @@ public class ServerPacketRegisterNeoForge {
                 S2COpenScene.TYPE,
                 S2COpenScene.STREAM_CODEC,
                 (packet, context) -> ClientPacketHandler.openScene(packet));
+        registrar.playToClient(
+                S2CSceneData.TYPE,
+                S2CSceneData.STREAM_CODEC,
+                (packet, context) -> ClientPacketHandler.sceneData(packet));
         registrar.playToClient(
                 S2CToast.TYPE, S2CToast.STREAM_CODEC, (packet, context) -> ClientPacketHandler.toast(packet));
     }

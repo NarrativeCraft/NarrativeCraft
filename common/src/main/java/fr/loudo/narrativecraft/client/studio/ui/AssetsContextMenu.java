@@ -31,6 +31,7 @@ import fr.loudo.narrativecraft.studio.assets.Tree;
 import fr.loudo.narrativecraft.util.ModTranslation;
 import imgui.ImGui;
 import imgui.flag.ImGuiPopupFlags;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 
 public class AssetsContextMenu {
@@ -39,11 +40,19 @@ public class AssetsContextMenu {
 
     private static final int EMPTY_FLAGS = ImGuiPopupFlags.NoOpenOverItems;
 
+    private final Consumer<Tree> onRename;
+
+    public AssetsContextMenu(Consumer<Tree> onRename) {
+        this.onRename = onRename;
+    }
+
     public void renderItemPopup(Tree tree) {
         if (!ImGui.beginPopupContextItem()) return;
         renderNewMenu(tree.isDirectory() ? tree : tree.getParent());
         ImGui.separator();
-        ImGui.menuItem(label(Icons.PEN, "rename"));
+        if (ImGui.menuItem(label(Icons.PEN, "rename"))) {
+            onRename.accept(tree);
+        }
         ImGui.separator();
         ImGui.menuItem(label(Icons.TRASH, "delete"));
         ImGui.endPopup();
@@ -62,9 +71,10 @@ public class AssetsContextMenu {
         if (ImGui.menuItem(label(Icons.FOLDER_PLUS, "new_folder"))) {
             Minecraft.getInstance()
                     .gui
-                    .setScreen(new FileNameInputScreen(ModTranslation.message("studio.assets.modal.create_folder"), dir, (name) -> {
-                        Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, true));
-                    }));
+                    .setScreen(new FileNameInputScreen(
+                            ModTranslation.message("studio.assets.modal.create_folder"), dir, (name) -> {
+                                Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, true));
+                            }));
         }
         ImGui.endMenu();
     }

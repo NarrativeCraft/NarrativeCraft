@@ -52,5 +52,9 @@
   "narrativecraft.studio.assets.already_exists.file": "This file \"%s\" already exists.",
   "narrativecraft.studio.assets.create_failed.invalid": "Could not create \"%s\": invalid name or location.",
   "narrativecraft.studio.assets.create_failed.folder": "Could not create the folder \"%s\".",
-  "narrativecraft.studio.assets.create_failed.file": "Could not create the file \"%s\"."
+  "narrativecraft.studio.assets.create_failed.file": "Could not create the file \"%s\".",
+  "narrativecraft.studio.assets.rename_failed.invalid": "Could not rename to \"%s\": invalid name or location.",
+  "narrativecraft.studio.assets.rename_failed.extension": "Could not rename to \"%s\": the file extension can't be changed.",
+  "narrativecraft.studio.assets.rename_failed.folder": "Could not rename the folder to \"%s\".",
+  "narrativecraft.studio.assets.rename_failed.file": "Could not rename the file to \"%s\"."
 }

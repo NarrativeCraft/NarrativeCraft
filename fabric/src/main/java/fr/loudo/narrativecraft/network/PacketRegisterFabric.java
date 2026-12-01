@@ -25,6 +25,7 @@ package fr.loudo.narrativecraft.network;
 
 import fr.loudo.narrativecraft.client.network.C2SFreezeWorld;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileRename;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.network.C2SRequestTree;
 import fr.loudo.narrativecraft.client.network.C2SSaveScene;
@@ -64,6 +65,11 @@ public class PacketRegisterFabric {
                 C2SRequestFileCreation.TYPE,
                 (packet, context) -> ServerPacketHandler.requestFileCreation(packet, context.player()));
 
+        PayloadTypeRegistry.serverboundPlay().register(C2SRequestFileRename.TYPE, C2SRequestFileRename.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SRequestFileRename.TYPE,
+                (packet, context) -> ServerPacketHandler.requestFileRename(packet, context.player()));
+
         PayloadTypeRegistry.serverboundPlay()
                 .registerLarge(C2SSaveScene.TYPE, C2SSaveScene.STREAM_CODEC, C2SSaveScene.MAX_SIZE);
         ServerPlayNetworking.registerGlobalReceiver(
@@ -72,6 +78,8 @@ public class PacketRegisterFabric {
         PayloadTypeRegistry.clientboundPlay().registerLarge(S2CInitTree.TYPE, S2CInitTree.STREAM_CODEC, 5_242_880);
         PayloadTypeRegistry.clientboundPlay()
                 .registerLarge(S2COpenScene.TYPE, S2COpenScene.STREAM_CODEC, S2COpenScene.MAX_SIZE);
+        PayloadTypeRegistry.clientboundPlay()
+                .registerLarge(S2CSceneData.TYPE, S2CSceneData.STREAM_CODEC, S2CSceneData.MAX_SIZE);
         PayloadTypeRegistry.clientboundPlay().register(S2CToast.TYPE, S2CToast.STREAM_CODEC);
     }
 
@@ -80,6 +88,8 @@ public class PacketRegisterFabric {
                 S2CInitTree.TYPE, (packet, context) -> ClientPacketHandler.initTree(packet));
         ClientPlayNetworking.registerGlobalReceiver(
                 S2COpenScene.TYPE, (packet, context) -> ClientPacketHandler.openScene(packet));
+        ClientPlayNetworking.registerGlobalReceiver(
+                S2CSceneData.TYPE, (packet, context) -> ClientPacketHandler.sceneData(packet));
         ClientPlayNetworking.registerGlobalReceiver(
                 S2CToast.TYPE, (packet, context) -> ClientPacketHandler.toast(packet));
     }
