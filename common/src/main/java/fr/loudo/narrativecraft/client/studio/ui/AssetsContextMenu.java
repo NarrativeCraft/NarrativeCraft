@@ -32,7 +32,6 @@ import fr.loudo.narrativecraft.util.ModTranslation;
 import imgui.ImGui;
 import imgui.flag.ImGuiPopupFlags;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.Component;
 
 public class AssetsContextMenu {
 
@@ -63,7 +62,7 @@ public class AssetsContextMenu {
         if (ImGui.menuItem(label(Icons.FOLDER_PLUS, "new_folder"))) {
             Minecraft.getInstance()
                     .gui
-                    .setScreen(new FileNameInputScreen(Component.literal("Create folder"), dir, (name) -> {
+                    .setScreen(new FileNameInputScreen(ModTranslation.message("studio.assets.modal.create_folder"), dir, (name) -> {
                         Services.PACKET.sendToServer(new C2SRequestFileCreation(dir.getPath(), name, true));
                     }));
         }

@@ -33,6 +33,8 @@
   "narrativecraft.studio.assets.ctx.new": "New",
   "narrativecraft.studio.assets.ctx.new_folder": "Folder",
   "narrativecraft.studio.assets.ctx.refresh": "Refresh",
+  "narrativecraft.studio.assets.modal.create_folder": "Create folder",
+
   "narrativecraft.studio.layout.console": "Console",
   "narrativecraft.studio.layout.inspector": "Inspector",
 
