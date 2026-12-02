@@ -55,7 +55,7 @@ public class SaveAsSceneScreen extends Screen implements ImGuiRenderableClient {
     private static final String ROOT_LABEL = "assets://";
     private static final String DEFAULT_NAME = "new_scene";
 
-    private final ImString fileName = new ImString(DEFAULT_NAME + SceneFiles.FORMAT, 256);
+    private final ImString fileName = new ImString(DEFAULT_NAME, 256);
     private final ImString pathDisplay = new ImString(256);
     private String currentPath = "";
     private boolean overwrite = false;
@@ -148,14 +148,15 @@ public class SaveAsSceneScreen extends Screen implements ImGuiRenderableClient {
                     .filter(SaveAsSceneScreen::isShown)
                     .sorted(Assets.ORDER)
                     .toList()) {
-                boolean selected = !tree.isDirectory() && tree.getName().equals(fileName.get());
+                boolean selected =
+                        !tree.isDirectory() && tree.getNameWithoutExtension().equals(sceneName());
                 if (!ImGui.selectable(tree.resolveName(), selected, ImGuiSelectableFlags.AllowDoubleClick)) continue;
 
                 boolean doubleClicked = ImGui.isMouseDoubleClicked(ImGuiMouseButton.Left);
                 if (tree.isDirectory()) {
                     if (doubleClicked) currentPath = tree.getPath();
                 } else {
-                    fileName.set(tree.getName());
+                    fileName.set(tree.getNameWithoutExtension());
                     confirmed = doubleClicked;
                 }
             }
