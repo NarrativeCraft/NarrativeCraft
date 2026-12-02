@@ -109,6 +109,10 @@ public class Tree {
         return directory;
     }
 
+    public String getKind() {
+        return directory ? "folder" : "file";
+    }
+
     public Tree getParent() {
         return parent;
     }

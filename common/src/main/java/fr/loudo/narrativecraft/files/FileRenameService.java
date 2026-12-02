@@ -38,34 +38,33 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public final class FileRenameService {
 
-    public enum Status {
-        SUCCESS,
-        INVALID,
-        EXTENSION_CHANGED,
-        ALREADY_EXISTS,
-        FAILED
-    }
+    private static final FileRenameService INSTANCE = new FileRenameService();
 
-    public record Result(Status status, @Nullable CustomPacketPayload clientUpdate) {
-        private static Result of(Status status) {
+    public record Result(
+            FileOperationStatus status, @Nullable CustomPacketPayload clientUpdate) {
+        private static Result of(FileOperationStatus status) {
             return new Result(status, null);
         }
     }
 
     private FileRenameService() {}
 
-    public static Result rename(String path, String newName) {
-        if (path.isEmpty() || !NarrativeFiles.isValidName(newName)) return Result.of(Status.INVALID);
+    public static FileRenameService getInstance() {
+        return INSTANCE;
+    }
+
+    public Result rename(String path, String newName) {
+        if (path.isEmpty() || !NarrativeFiles.isValidName(newName)) return Result.of(FileOperationStatus.INVALID);
         File source = NarrativeFiles.resolveByRelative(path);
-        if (source == null || !source.exists()) return Result.of(Status.INVALID);
-        if (source.getName().equals(newName)) return Result.of(Status.SUCCESS);
+        if (source == null || !source.exists()) return Result.of(FileOperationStatus.INVALID);
+        if (source.getName().equals(newName)) return Result.of(FileOperationStatus.SUCCESS);
 
         Path from = source.toPath();
         Path to = from.resolveSibling(newName);
         if (source.isDirectory()) return Result.of(move(from, to));
 
         String extension = Util.getFileExtension(source);
-        if (!extension.equals(Util.getFileExtension(newName))) return Result.of(Status.EXTENSION_CHANGED);
+        if (!extension.equals(Util.getFileExtension(newName))) return Result.of(FileOperationStatus.EXTENSION_CHANGED);
 
         return switch (extension) {
             case SceneFiles.FORMAT -> renameScene(from, to);
@@ -73,32 +72,33 @@ public final class FileRenameService {
         };
     }
 
-    private static Result renameScene(Path from, Path to) {
+    private Result renameScene(Path from, Path to) {
         String sceneName = baseName(to);
-        if (sceneName.isEmpty()) return Result.of(Status.INVALID);
+        if (sceneName.isEmpty()) return Result.of(FileOperationStatus.INVALID);
 
         SceneFiles sceneFiles = NarrativeFiles.getInstance().getSceneFiles();
         Scene scene = sceneFiles.restore(from);
-        if (scene == null) return Result.of(Status.FAILED);
+        if (scene == null) return Result.of(FileOperationStatus.FAILED);
 
-        Status status = move(from, to);
-        if (status != Status.SUCCESS) return Result.of(status);
+        FileOperationStatus status = move(from, to);
+        if (status != FileOperationStatus.SUCCESS) return Result.of(status);
 
         scene.setName(sceneName);
         if (!sceneFiles.write(scene, to.toFile())) {
             rollback(from, to);
-            return Result.of(Status.FAILED);
+            return Result.of(FileOperationStatus.FAILED);
         }
         return new Result(
-                Status.SUCCESS, new S2CSceneData(new SceneIO().write(scene).toString()));
+                FileOperationStatus.SUCCESS,
+                new S2CSceneData(new SceneIO().write(scene).toString(), false));
     }
 
-    private static String baseName(Path file) {
+    private String baseName(Path file) {
         String name = file.getFileName().toString();
         return name.substring(0, name.length() - Util.getFileExtension(name).length());
     }
 
-    private static Status move(Path from, Path to) {
+    private FileOperationStatus move(Path from, Path to) {
         try {
             if (Files.exists(to) && Files.isSameFile(from, to)) {
                 Path temp = from.resolveSibling(from.getFileName() + ".temp");
@@ -107,16 +107,16 @@ public final class FileRenameService {
             } else {
                 Files.move(from, to);
             }
-            return Status.SUCCESS;
+            return FileOperationStatus.SUCCESS;
         } catch (FileAlreadyExistsException e) {
-            return Status.ALREADY_EXISTS;
+            return FileOperationStatus.ALREADY_EXISTS;
         } catch (IOException e) {
             NarrativeCraftMod.LOGGER.error("Failed to rename {} to {}", from, to.getFileName(), e);
-            return Status.FAILED;
+            return FileOperationStatus.FAILED;
         }
     }
 
-    private static void rollback(Path from, Path to) {
+    private void rollback(Path from, Path to) {
         try {
             Files.move(to, from);
         } catch (IOException e) {

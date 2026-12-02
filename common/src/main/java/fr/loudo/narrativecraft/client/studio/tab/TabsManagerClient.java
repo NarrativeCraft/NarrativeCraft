@@ -179,6 +179,17 @@ public class TabsManagerClient {
         tabs.remove(tab);
     }
 
+    public void remove(Tab tab) {
+        int index = tabs.indexOf(tab);
+        if (index < 0) return;
+        tabs.remove(index);
+        if (!tab.equals(activeTab)) return;
+        activeTab = null;
+        if (tabs.isEmpty()) return;
+        switchTo(tabs.get(Math.min(index, tabs.size() - 1)));
+        focusActiveTab = true;
+    }
+
     public Tab getTabByScene(UUID id) {
         for (Tab tab : tabs) {
             if (id.equals(tab.getScene().getId())) {

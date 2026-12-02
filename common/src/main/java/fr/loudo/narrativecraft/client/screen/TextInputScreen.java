@@ -23,25 +23,13 @@
 
 package fr.loudo.narrativecraft.client.screen;
 
-import fr.loudo.narrativecraft.client.imgui.ImGuiRenderableClient;
-import fr.loudo.narrativecraft.util.ModTranslation;
 import imgui.ImGui;
-import imgui.ImGuiIO;
-import imgui.ImGuiViewport;
-import imgui.flag.ImGuiCond;
 import imgui.flag.ImGuiKey;
-import imgui.flag.ImGuiWindowFlags;
 import imgui.type.ImString;
 import java.util.function.Consumer;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-public class TextInputScreen extends Screen implements ImGuiRenderableClient {
-
-    private static final String POPUP_ID = "###text_input";
-    private static final float WIDTH = 400.0F;
-    private static final int POPUP_FLAGS =
-            ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings;
+public class TextInputScreen extends ModalScreen {
 
     private final Consumer<String> onConfirm;
     protected final ImString text = new ImString(256);
@@ -52,24 +40,10 @@ public class TextInputScreen extends Screen implements ImGuiRenderableClient {
     }
 
     @Override
-    public void render(ImGuiIO io) {
-        String popupId = getTitle().getString() + POPUP_ID;
-        if (!ImGui.isPopupOpen(popupId)) {
-            ImGui.openPopup(popupId);
-        }
-        ImGuiViewport viewport = ImGui.getMainViewport();
-        ImGui.setNextWindowPos(viewport.getCenterX(), viewport.getCenterY(), ImGuiCond.Always, 0.5F, 0.5F);
-        ImGui.setNextWindowSize(WIDTH, 0.0F);
-        if (!ImGui.beginPopupModal(popupId, POPUP_FLAGS)) return;
-
+    protected boolean renderContent() {
         boolean confirmed = renderInput();
         renderExtraSentences();
-        confirmed |= renderButtons();
-        if (confirmed && isTextValid()) {
-            close();
-            onConfirm.accept(text.get().trim());
-        }
-        ImGui.endPopup();
+        return confirmed;
     }
 
     private boolean renderInput() {
@@ -84,37 +58,13 @@ public class TextInputScreen extends Screen implements ImGuiRenderableClient {
 
     protected void renderExtraSentences() {}
 
-    private boolean renderButtons() {
-        String cancel = ModTranslation.message("ui.cancel").getString();
-        String confirm = ModTranslation.message("ui.confirm").getString();
-        float buttonsWidth = buttonWidth(cancel) + ImGui.getStyle().getItemSpacingX() + buttonWidth(confirm);
-        ImGui.spacing();
-        ImGui.setCursorPosX(ImGui.getCursorPosX() + ImGui.getContentRegionAvailX() - buttonsWidth);
-        if (ImGui.button(cancel + "###cancel")) {
-            close();
-        }
-        ImGui.sameLine();
-        ImGui.beginDisabled(!isTextValid());
-        boolean clicked = ImGui.button(confirm + "###confirm");
-        ImGui.endDisabled();
-        return clicked;
-    }
-
-    protected boolean isTextValid() {
+    @Override
+    protected boolean canConfirm() {
         return !text.get().isBlank();
     }
 
-    private static float buttonWidth(String label) {
-        return ImGui.calcTextSizeX(label) + ImGui.getStyle().getFramePaddingX() * 2;
-    }
-
-    private void close() {
-        ImGui.closeCurrentPopup();
-        onClose();
-    }
-
     @Override
-    public boolean isPauseScreen() {
-        return false;
+    protected void onConfirm() {
+        onConfirm.accept(text.get().trim());
     }
 }

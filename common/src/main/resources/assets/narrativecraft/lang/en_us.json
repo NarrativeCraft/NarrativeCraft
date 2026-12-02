@@ -34,6 +34,10 @@
   "narrativecraft.studio.assets.ctx.new_folder": "Folder",
   "narrativecraft.studio.assets.ctx.refresh": "Refresh",
   "narrativecraft.studio.assets.modal.create_folder": "Create folder",
+  "narrativecraft.studio.assets.modal.delete.title.folder": "Delete folder",
+  "narrativecraft.studio.assets.modal.delete.title.file": "Delete file",
+  "narrativecraft.studio.assets.modal.delete.description.folder": "Are you sure you want to delete the folder \"%s\" and all its content? This action cannot be undone.",
+  "narrativecraft.studio.assets.modal.delete.description.file": "Are you sure you want to delete the file \"%s\"? This action cannot be undone.",
 
   "narrativecraft.studio.layout.console": "Console",
   "narrativecraft.studio.layout.inspector": "Inspector",
@@ -56,5 +60,8 @@
   "narrativecraft.studio.assets.rename_failed.invalid": "Could not rename to \"%s\": invalid name or location.",
   "narrativecraft.studio.assets.rename_failed.extension": "Could not rename to \"%s\": the file extension can't be changed.",
   "narrativecraft.studio.assets.rename_failed.folder": "Could not rename the folder to \"%s\".",
-  "narrativecraft.studio.assets.rename_failed.file": "Could not rename the file to \"%s\"."
+  "narrativecraft.studio.assets.rename_failed.file": "Could not rename the file to \"%s\".",
+  "narrativecraft.studio.assets.delete_failed.invalid": "Could not delete \"%s\": invalid location.",
+  "narrativecraft.studio.assets.delete_failed.folder": "Could not delete the folder \"%s\" entirely.",
+  "narrativecraft.studio.assets.delete_failed.file": "Could not delete the file \"%s\"."
 }

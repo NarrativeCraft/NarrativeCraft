@@ -27,6 +27,7 @@ import com.google.common.hash.Hashing;
 import com.google.gson.JsonParser;
 import fr.loudo.narrativecraft.client.studio.NarrativeStudioClient;
 import fr.loudo.narrativecraft.client.studio.tab.Tab;
+import fr.loudo.narrativecraft.client.studio.tab.TabsManagerClient;
 import fr.loudo.narrativecraft.client.studio.ui.DefaultTheme;
 import fr.loudo.narrativecraft.client.studio.ui.ToastClient;
 import fr.loudo.narrativecraft.narrative.scene.Scene;
@@ -62,8 +63,14 @@ public class ClientPacketHandler {
                 new SceneIO().read(JsonParser.parseString(packet.sceneJson()).getAsJsonObject());
         if (incoming == null) return;
 
-        Tab tab = NarrativeStudioClient.getInstance().getTabsManager().getTabByScene(incoming.getId());
+        TabsManagerClient tabsManager = NarrativeStudioClient.getInstance().getTabsManager();
+        Tab tab = tabsManager.getTabByScene(incoming.getId());
         if (tab == null) return;
+
+        if (packet.wasDeleted()) {
+            tabsManager.remove(tab);
+            return;
+        }
 
         Scene scene = tab.getScene();
         scene.setName(incoming.getName());

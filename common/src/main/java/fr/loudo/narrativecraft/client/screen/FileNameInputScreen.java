@@ -41,17 +41,17 @@ public class FileNameInputScreen extends TextInputScreen {
     }
 
     @Override
-    protected boolean isTextValid() {
-        return findExisting() == null && super.isTextValid();
+    protected boolean canConfirm() {
+        return findExisting() == null && super.canConfirm();
     }
 
     @Override
     protected void renderExtraSentences() {
         Tree existing = findExisting();
         if (existing == null) return;
-        String key = existing.isDirectory() ? "folder" : "file";
         String message = ModTranslation.message(
-                        "studio.assets.already_exists." + key, text.get().trim())
+                        "studio.assets.already_exists." + existing.getKind(),
+                        text.get().trim())
                 .getString();
         ImGui.pushStyleColor(ImGuiCol.Text, DefaultTheme.ERROR);
         ImGui.textWrapped(message);

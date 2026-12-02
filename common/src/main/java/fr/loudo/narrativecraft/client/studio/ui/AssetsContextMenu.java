@@ -25,6 +25,8 @@ package fr.loudo.narrativecraft.client.studio.ui;
 
 import fr.loudo.narrativecraft.api.util.Icons;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileDeletion;
+import fr.loudo.narrativecraft.client.screen.ConfirmScreen;
 import fr.loudo.narrativecraft.client.screen.FileNameInputScreen;
 import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.studio.assets.Tree;
@@ -54,8 +56,21 @@ public class AssetsContextMenu {
             onRename.accept(tree);
         }
         ImGui.separator();
-        ImGui.menuItem(label(Icons.TRASH, "delete"));
+        if (ImGui.menuItem(label(Icons.TRASH, "delete"))) {
+            openDeleteConfirmation(tree);
+        }
         ImGui.endPopup();
+    }
+
+    private void openDeleteConfirmation(Tree tree) {
+        Minecraft.getInstance()
+                .gui
+                .setScreen(new ConfirmScreen(
+                        ModTranslation.message("studio.assets.modal.delete.title." + tree.getKind()),
+                        ModTranslation.message(
+                                "studio.assets.modal.delete.description." + tree.getKind(), tree.getName()),
+                        () -> Services.PACKET.sendToServer(
+                                new C2SRequestFileDeletion(tree.getPath(), tree.isDirectory()))));
     }
 
     public void renderEmptyPopup(Tree root) {

@@ -29,14 +29,18 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record S2CSceneData(String sceneJson) implements CustomPacketPayload {
+public record S2CSceneData(String sceneJson, boolean wasDeleted) implements CustomPacketPayload {
 
     public static final int MAX_SIZE = 5_242_880;
 
     public static final Type<S2CSceneData> TYPE = new Type<>(Util.buildId("scene_data"));
 
-    public static final StreamCodec<ByteBuf, S2CSceneData> STREAM_CODEC =
-            StreamCodec.composite(ByteBufCodecs.stringUtf8(MAX_SIZE), S2CSceneData::sceneJson, S2CSceneData::new);
+    public static final StreamCodec<ByteBuf, S2CSceneData> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(MAX_SIZE),
+            S2CSceneData::sceneJson,
+            ByteBufCodecs.BOOL,
+            S2CSceneData::wasDeleted,
+            S2CSceneData::new);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

@@ -27,6 +27,7 @@ import com.google.common.hash.Hashing;
 import com.google.gson.JsonParser;
 import fr.loudo.narrativecraft.NarrativeCraftMod;
 import fr.loudo.narrativecraft.client.network.*;
+import fr.loudo.narrativecraft.files.FileDeletionService;
 import fr.loudo.narrativecraft.files.FileRenameService;
 import fr.loudo.narrativecraft.files.NarrativeFiles;
 import fr.loudo.narrativecraft.files.SceneFiles;
@@ -168,7 +169,7 @@ public class ServerPacketHandler {
 
         File source = NarrativeFiles.resolveByRelative(packet.path());
         String kind = source != null && source.isDirectory() ? "folder" : "file";
-        FileRenameService.Result result = FileRenameService.rename(packet.path(), packet.newName());
+        FileRenameService.Result result = FileRenameService.getInstance().rename(packet.path(), packet.newName());
         switch (result.status()) {
             case SUCCESS -> {
                 PlayerActionLogger.log(player, "Renamed {} to {}", packet.path(), packet.newName());
@@ -185,6 +186,23 @@ public class ServerPacketHandler {
             case ALREADY_EXISTS -> toastError(player, "studio.assets.already_exists." + kind, packet.newName());
             case FAILED -> toastError(player, "studio.assets.rename_failed." + kind, packet.newName());
         }
+    }
+
+    public static void requestFileDeletion(C2SRequestFileDeletion packet, ServerPlayer player) {
+        if (!hasPermission(player)) return;
+
+        String kind = packet.isDir() ? "folder" : "file";
+        FileDeletionService.Result result = FileDeletionService.getInstance().delete(packet.path(), packet.isDir());
+        result.clientUpdates().forEach(update -> Services.PACKET.sendToPlayer(player, update));
+        switch (result.status()) {
+            case SUCCESS -> PlayerActionLogger.log(player, "Deleted {}", packet.path());
+            case INVALID -> {
+                refuse(player, "delete", packet.path());
+                toastError(player, "studio.assets.delete_failed.invalid", packet.path());
+            }
+            case FAILED -> toastError(player, "studio.assets.delete_failed." + kind, packet.path());
+        }
+        NarrativeFiles.refreshTreeForPlayer(player);
     }
 
     private static void toastError(ServerPlayer player, String translationKey, Object... args) {
