@@ -44,6 +44,7 @@ import fr.loudo.narrativecraft.util.Util;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.BiConsumer;
@@ -186,6 +187,41 @@ public class ServerPacketHandler {
             case ALREADY_EXISTS -> toastError(player, "studio.assets.already_exists." + kind, packet.newName());
             case FAILED -> toastError(player, "studio.assets.rename_failed." + kind, packet.newName());
         }
+    }
+
+    public static void requestFileMove(C2SRequestFileMove packet, ServerPlayer player) {
+        if (!hasPermission(player)) return;
+
+        File source = NarrativeFiles.resolveByRelative(packet.sourcePath());
+        File target = NarrativeFiles.resolveByRelative(packet.targetDirPath());
+        String kind = source != null && source.isDirectory() ? "folder" : "file";
+        if (source == null
+                || !source.exists()
+                || target == null
+                || !target.isDirectory()
+                || !NarrativeFiles.isValidName(source.getName())) {
+            refuse(player, "move", packet.sourcePath());
+            toastError(player, "studio.assets.move_failed.invalid", packet.sourcePath());
+            return;
+        }
+        Path from = source.toPath();
+        Path to = target.toPath().resolve(source.getName());
+        if (to.startsWith(from)) {
+            refuse(player, "move into itself", packet.sourcePath());
+            return;
+        }
+        try {
+            Files.move(from, to);
+        } catch (FileAlreadyExistsException e) {
+            toastError(player, "studio.assets.already_exists." + kind, source.getName());
+            return;
+        } catch (IOException e) {
+            NarrativeCraftMod.LOGGER.error("Failed to move {} to {}", from, to, e);
+            toastError(player, "studio.assets.move_failed." + kind, source.getName());
+            return;
+        }
+        PlayerActionLogger.log(player, "Moved {} to {}", packet.sourcePath(), packet.targetDirPath());
+        NarrativeFiles.refreshTreeForPlayer(player);
     }
 
     public static void requestFileDeletion(C2SRequestFileDeletion packet, ServerPlayer player) {

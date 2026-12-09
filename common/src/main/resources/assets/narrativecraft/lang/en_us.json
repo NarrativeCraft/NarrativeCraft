@@ -61,6 +61,9 @@
   "narrativecraft.studio.assets.rename_failed.extension": "Could not rename to \"%s\": the file extension can't be changed.",
   "narrativecraft.studio.assets.rename_failed.folder": "Could not rename the folder to \"%s\".",
   "narrativecraft.studio.assets.rename_failed.file": "Could not rename the file to \"%s\".",
+  "narrativecraft.studio.assets.move_failed.invalid": "Could not move \"%s\": invalid name or location.",
+  "narrativecraft.studio.assets.move_failed.folder": "Could not move the folder \"%s\".",
+  "narrativecraft.studio.assets.move_failed.file": "Could not move the file \"%s\".",
   "narrativecraft.studio.assets.delete_failed.invalid": "Could not delete \"%s\": invalid location.",
   "narrativecraft.studio.assets.delete_failed.folder": "Could not delete the folder \"%s\" entirely.",
   "narrativecraft.studio.assets.delete_failed.file": "Could not delete the file \"%s\"."

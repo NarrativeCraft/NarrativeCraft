@@ -25,6 +25,7 @@ package fr.loudo.narrativecraft.client.studio.assets;
 
 import fr.loudo.narrativecraft.api.util.Icons;
 import fr.loudo.narrativecraft.client.imgui.ImGuiRenderableClient;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileMove;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileRename;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.studio.shortcut.StudioShortcutsClient;
@@ -45,6 +46,8 @@ public class AssetsClient implements ImGuiRenderableClient {
 
     private static final int RENAME_FLAGS = ImGuiInputTextFlags.EnterReturnsTrue | ImGuiInputTextFlags.AutoSelectAll;
 
+    private static final String PAYLOAD_TYPE = "NC_ASSET";
+
     private final AssetsContextMenu contextMenu = new AssetsContextMenu(this::startRename);
     private final ImString renameBuffer = new ImString(256);
 
@@ -58,10 +61,14 @@ public class AssetsClient implements ImGuiRenderableClient {
     public void render(ImGuiIO io) {
         if (root == null) return;
         renderRefreshButton();
-        for (Tree tree : root.getChild().stream().sorted(Assets.ORDER).toList()) {
-            renderTree(tree);
+        if (ImGui.beginChild("##assets_tree")) {
+            for (Tree tree : root.getChild().stream().sorted(Assets.ORDER).toList()) {
+                renderTree(tree);
+            }
+            contextMenu.renderEmptyPopup(root);
         }
-        contextMenu.renderEmptyPopup(root);
+        ImGui.endChild();
+        renderDropTarget(root);
     }
 
     private void renderRefreshButton() {
@@ -95,6 +102,15 @@ public class AssetsClient implements ImGuiRenderableClient {
 
         boolean open = ImGui.treeNodeEx("/" + tree.getPath(), flags, isRenaming ? "" : tree.resolveName());
 
+        if (ImGui.beginDragDropSource()) {
+            ImGui.setDragDropPayload(PAYLOAD_TYPE, tree);
+            ImGui.text(tree.resolveName());
+            ImGui.endDragDropSource();
+        }
+        if (tree.isDirectory()) {
+            renderDropTarget(tree);
+        }
+
         if (isRenaming) {
             renderRenameInput(tree);
         } else {
@@ -107,6 +123,23 @@ public class AssetsClient implements ImGuiRenderableClient {
             renderTree(child);
         }
         ImGui.treePop();
+    }
+
+    private void renderDropTarget(Tree targetDir) {
+        if (!ImGui.beginDragDropTarget()) return;
+        Tree dropped = ImGui.acceptDragDropPayload(PAYLOAD_TYPE);
+        if (dropped != null && canDrop(dropped, targetDir)) {
+            Services.PACKET.sendToServer(new C2SRequestFileMove(dropped.getPath(), targetDir.getPath()));
+        }
+        ImGui.endDragDropTarget();
+    }
+
+    private boolean canDrop(Tree dropped, Tree target) {
+        if (dropped == target || dropped.getParent() == target) return false;
+        for (Tree tree = target; tree != null; tree = tree.getParent()) {
+            if (tree == dropped) return false;
+        }
+        return true;
     }
 
     private void renderItemInteractions(Tree tree) {

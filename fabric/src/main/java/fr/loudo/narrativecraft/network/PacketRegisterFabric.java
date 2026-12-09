@@ -26,6 +26,7 @@ package fr.loudo.narrativecraft.network;
 import fr.loudo.narrativecraft.client.network.C2SFreezeWorld;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileDeletion;
+import fr.loudo.narrativecraft.client.network.C2SRequestFileMove;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileRename;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.network.C2SRequestTree;
@@ -70,6 +71,11 @@ public class PacketRegisterFabric {
         ServerPlayNetworking.registerGlobalReceiver(
                 C2SRequestFileRename.TYPE,
                 (packet, context) -> ServerPacketHandler.requestFileRename(packet, context.player()));
+
+        PayloadTypeRegistry.serverboundPlay().register(C2SRequestFileMove.TYPE, C2SRequestFileMove.STREAM_CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(
+                C2SRequestFileMove.TYPE,
+                (packet, context) -> ServerPacketHandler.requestFileMove(packet, context.player()));
 
         PayloadTypeRegistry.serverboundPlay()
                 .register(C2SRequestFileDeletion.TYPE, C2SRequestFileDeletion.STREAM_CODEC);

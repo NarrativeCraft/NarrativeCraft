@@ -107,7 +107,7 @@ public class NarrativeStudioClient {
     }
 
     public void open() {
-        if (MINECRAFT.level == null || !MINECRAFT.hasSingleplayerServer()) return;
+        if (MINECRAFT.level == null || !MINECRAFT.hasSingleplayerServer() || MINECRAFT.player == null) return;
         MINECRAFT.gui.setScreen(null);
         isOpened = true;
         isMoving = false;
@@ -132,6 +132,7 @@ public class NarrativeStudioClient {
     }
 
     public void close() {
+        if (MINECRAFT.player == null) return;
         reset();
         if (MINECRAFT.gui.screen() == null && MINECRAFT.level != null) {
             MINECRAFT.mouseHandler.grabMouse();
