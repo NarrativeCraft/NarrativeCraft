@@ -78,10 +78,9 @@ public class ClientPacketHandler {
     }
 
     public static void toast(S2CToast packet) {
-        int color =
-                switch (packet.toastType()) {
-                    case ERROR -> DefaultTheme.ERROR;
-                };
+        int color = switch (packet.toastType()) {
+            case ERROR -> DefaultTheme.ERROR;
+        };
         ToastClient.show(packet.message().getString(), color);
     }
 }
