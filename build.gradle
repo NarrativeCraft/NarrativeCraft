@@ -25,7 +25,14 @@ spotless {
 				'common/src/test/java/**/*.java',
 				'fabric/src/main/java/**/*.java',
 				'neoforge/src/main/java/**/*.java'
+		targetExclude 'common/src/main/java/fr/loudo/narrativecraft/client/imgui/**/*.java'
 		palantirJavaFormat()
 		licenseHeaderFile 'config/license-header.txt'
+	}
+	// ImGui classes use the Enaium (Apache 2.0) license header instead of the project one
+	format 'imgui', com.diffplug.gradle.spotless.JavaExtension, {
+		target 'common/src/main/java/fr/loudo/narrativecraft/client/imgui/**/*.java'
+		palantirJavaFormat()
+		licenseHeaderFile 'config/licence-header-enaium.txt'
 	}
 }
