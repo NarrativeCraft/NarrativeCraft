@@ -1,11 +1,11 @@
 # Third-party notices
 
-NarrativeCraft is licensed under the MIT License (see `LICENSE`). The files listed below are derived from
+NarrativeCraft is licensed under the GPL 3.0 License (see `LICENSE`). The files listed below are derived from
 third-party work and remain subject to their original license terms in addition to the project license.
 
 ## fabric-mod-ImGui
 
-- Source: https://github.com/Enaium/fabric-mod-ImGui (version 1.2.1, module `game/26.3`, imgui 1.92.7.1)
+- Source: https://github.com/Enaium/fabric-mod-ImGui
 - Copyright 2026 Enaium
 - License: Apache License, Version 2.0
 

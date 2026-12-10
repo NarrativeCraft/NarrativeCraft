@@ -25,6 +25,7 @@ package fr.loudo.narrativecraft.mixin.imgui;
 
 import com.mojang.renderpearl.backend.opengl.DirectStateAccess;
 import com.mojang.renderpearl.backend.opengl.FrameBufferCache;
+import com.mojang.renderpearl.backend.opengl.GlStateManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
@@ -35,4 +36,7 @@ public interface GlDeviceImGuiAccessor {
 
     @Accessor
     FrameBufferCache getFrameBufferCache();
+
+    @Accessor
+    GlStateManager getStateManager();
 }

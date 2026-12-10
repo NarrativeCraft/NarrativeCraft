@@ -27,8 +27,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.AddressMode;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
+import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
@@ -99,8 +100,9 @@ public enum ImGuiTexturesClient {
      * @return The ID
      */
     public long textureId(@NonNull GpuTextureView texture, @NonNull GpuSampler sampler) {
-        if (texture.texture() instanceof GlTexture gl) {
-            return gl.glId();
+        final GpuTexture gpuTexture = texture.texture();
+        if (gpuTexture instanceof FrameBufferAttachment attachment) {
+            return attachment.glId();
         }
 
         RenderSystem.assertOnRenderThread();

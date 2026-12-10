@@ -23,7 +23,9 @@
 
 package fr.loudo.narrativecraft.client.imgui;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
@@ -31,7 +33,6 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.renderpearl.api.textures.*;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import imgui.ImDrawData;
 import imgui.ImFontAtlas;
 import imgui.ImGui;
@@ -40,6 +41,7 @@ import imgui.type.ImInt;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.OptionalDouble;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -117,7 +119,8 @@ public class ImGuiBlaze3DRendererClient {
         // Shaders are only resolvable once the initial resource reload has finished;
         // keep retrying every frame instead of crashing or giving up
         if (compiledPipeline == null || compiledPipeline.isClosed()) {
-            compiledPipeline = RenderSystem.getCompiledPipelineNullable(renderPipeline);
+            compiledPipeline =
+                    RenderSystem.getCompiledPipelineNullable(renderPipeline, RenderPassLayouts.COLOR_ONLY.subpass(0));
         }
         if (!isReady()) {
             return;
@@ -159,7 +162,8 @@ public class ImGuiBlaze3DRendererClient {
                 .build();
 
         // Compile pipeline using RenderSystem's pipeline cache
-        compiledPipeline = RenderSystem.getCompiledPipelineNullable(renderPipeline);
+        compiledPipeline =
+                RenderSystem.getCompiledPipelineNullable(renderPipeline, RenderPassLayouts.COLOR_ONLY.subpass(0));
 
         if (compiledPipeline == null) {
             LOGGER.error("Failed to compile ImGui pipeline! Shaders may be missing from resources.");

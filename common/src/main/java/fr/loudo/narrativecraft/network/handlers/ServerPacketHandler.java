@@ -58,7 +58,7 @@ public class ServerPacketHandler {
         if (!hasPermission(player)) return;
         ServerTickRateManager tickRateManager = player.level().getServer().tickRateManager();
         if (packet.state()) {
-            if (tickRateManager.isSprinting()) tickRateManager.stopSprinting();
+            if (tickRateManager.isSprinting()) tickRateManager.stopSprinting(player.createCommandSourceStack());
             if (tickRateManager.isSteppingForward()) tickRateManager.stopStepping();
         }
         tickRateManager.setFrozen(packet.state());

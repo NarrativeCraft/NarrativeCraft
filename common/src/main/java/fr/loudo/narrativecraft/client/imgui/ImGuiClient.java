@@ -55,6 +55,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
@@ -236,11 +237,13 @@ public final class ImGuiClient {
             return;
         }
         GpuDeviceBackend backend = ((FrontendGpuDeviceImGuiAccessor) RenderSystem.getDevice()).getBackend();
-        DirectStateAccess directStateAccess = ((GlDeviceImGuiAccessor) backend).getDirectStateAccess();
-        FrameBufferCache frameBufferCache = ((GlDeviceImGuiAccessor) backend).getFrameBufferCache();
-        List<FrameBufferAttachment> sourceTextures = Collections.singletonList((GlTexture) source);
-        List<FrameBufferAttachment> destinationTextures = Collections.singletonList((GlTexture) destination);
-        GlStateManager._disableScissorTest();
+        GlDeviceImGuiAccessor glDevice = (GlDeviceImGuiAccessor) backend;
+        DirectStateAccess directStateAccess = glDevice.getDirectStateAccess();
+        FrameBufferCache frameBufferCache = glDevice.getFrameBufferCache();
+        List<FrameBufferAttachment> sourceTextures = Collections.singletonList((FrameBufferAttachment) source);
+        List<FrameBufferAttachment> destinationTextures =
+                Collections.singletonList((FrameBufferAttachment) destination);
+        glDevice.getStateManager()._disableScissorTest();
         directStateAccess.blitFrameBuffers(
                 frameBufferCache.getFbo(directStateAccess, sourceTextures, null),
                 frameBufferCache.getFbo(directStateAccess, destinationTextures, null),
@@ -292,13 +295,15 @@ public final class ImGuiClient {
         updateTextInput(ImGui.getIO().getWantTextInput());
         if (glRenderer != null) {
             GpuDeviceBackend backend = ((FrontendGpuDeviceImGuiAccessor) RenderSystem.getDevice()).getBackend();
-            DirectStateAccess directStateAccess = ((GlDeviceImGuiAccessor) backend).getDirectStateAccess();
-            FrameBufferCache frameBufferCache = ((GlDeviceImGuiAccessor) backend).getFrameBufferCache();
+            GlDeviceImGuiAccessor glDevice = (GlDeviceImGuiAccessor) backend;
+            DirectStateAccess directStateAccess = glDevice.getDirectStateAccess();
+            FrameBufferCache frameBufferCache = glDevice.getFrameBufferCache();
+            GlStateManager stateManager = glDevice.getStateManager();
             List<FrameBufferAttachment> colorTextures =
-                    Collections.singletonList((GlTexture) framebuffer.getColorTexture());
-            GlStateManager._glBindFramebuffer(
+                    Collections.singletonList((FrameBufferAttachment) framebuffer.getColorTexture());
+            stateManager._glBindFramebuffer(
                     GL30C.GL_FRAMEBUFFER, frameBufferCache.getFbo(directStateAccess, colorTextures, null));
-            GlStateManager._viewport(0, 0, framebuffer.width, framebuffer.height);
+            GL11C.glViewport(0, 0, framebuffer.width, framebuffer.height);
 
             glRenderer.newFrame();
             platform.newFrame();
@@ -307,7 +312,7 @@ public final class ImGuiClient {
             ImGui.render();
             glRenderer.renderDrawData(ImGui.getDrawData());
 
-            GlStateManager._glBindFramebuffer(GL30C.GL_FRAMEBUFFER, 0);
+            stateManager._glBindFramebuffer(GL30C.GL_FRAMEBUFFER, 0);
 
             if (ImGui.getIO().hasConfigFlags(ImGuiConfigFlags.ViewportsEnable)) {
                 long backupWindow = SDLVideo.SDL_GL_GetCurrentWindow();
@@ -327,7 +332,10 @@ public final class ImGuiClient {
             CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
             blaze3DRenderer.uploadDrawData(drawData, encoder);
             try (RenderPass renderPass = encoder.createRenderPass(
-                    () -> "NarrativeCraft ImGui", framebuffer.getColorTextureView(), Optional.empty())) {
+                    () -> "NarrativeCraft ImGui",
+                    RenderPassLayouts.COLOR_ONLY,
+                    framebuffer.getColorTextureView(),
+                    Optional.empty())) {
                 blaze3DRenderer.renderDrawData(drawData, renderPass);
             }
             encoder.submit();
