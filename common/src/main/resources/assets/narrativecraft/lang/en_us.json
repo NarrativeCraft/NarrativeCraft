@@ -33,6 +33,7 @@
   "narrativecraft.studio.assets.ctx.new": "New",
   "narrativecraft.studio.assets.ctx.new_folder": "Folder",
   "narrativecraft.studio.assets.ctx.refresh": "Refresh",
+  "narrativecraft.studio.assets.search.placeholder": "Filter files",
   "narrativecraft.studio.assets.modal.create_folder": "Create folder",
   "narrativecraft.studio.assets.modal.delete.title.folder": "Delete folder",
   "narrativecraft.studio.assets.modal.delete.title.file": "Delete file",

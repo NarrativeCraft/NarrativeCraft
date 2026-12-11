@@ -16,7 +16,7 @@
 * along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
-package fr.loudo.narrativecraft.client.studio.ui;
+package fr.loudo.narrativecraft.client.studio.assets;
 
 import fr.loudo.narrativecraft.api.util.Icons;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileCreation;

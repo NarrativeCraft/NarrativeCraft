@@ -24,12 +24,12 @@ import fr.loudo.narrativecraft.client.network.C2SRequestFileMove;
 import fr.loudo.narrativecraft.client.network.C2SRequestFileRename;
 import fr.loudo.narrativecraft.client.network.C2SRequestOpenFile;
 import fr.loudo.narrativecraft.client.studio.shortcut.StudioShortcutsClient;
-import fr.loudo.narrativecraft.client.studio.ui.AssetsContextMenu;
 import fr.loudo.narrativecraft.platform.Services;
 import fr.loudo.narrativecraft.studio.assets.Assets;
 import fr.loudo.narrativecraft.studio.assets.Tree;
 import imgui.ImGui;
 import imgui.ImGuiIO;
+import imgui.flag.ImGuiCond;
 import imgui.flag.ImGuiInputTextFlags;
 import imgui.flag.ImGuiMouseButton;
 import imgui.flag.ImGuiTreeNodeFlags;
@@ -44,6 +44,7 @@ public class AssetsClient implements ImGuiRenderableClient {
     private static final String PAYLOAD_TYPE = "NC_ASSET";
 
     private final AssetsContextMenu contextMenu = new AssetsContextMenu(this::startRename);
+    private final AssetsSearchBar searchBar = new AssetsSearchBar();
     private final ImString renameBuffer = new ImString(256);
 
     private Tree root;
@@ -51,28 +52,47 @@ public class AssetsClient implements ImGuiRenderableClient {
     private Tree renaming;
     private boolean focusRename;
     private String hash = "";
+    private String userSearch = "";
 
     @Override
     public void render(ImGuiIO io) {
         if (root == null) return;
-        renderRefreshButton();
+        userSearch = searchBar.getFilter();
+        float refreshWidth =
+                ImGui.calcTextSizeX(Icons.ROTATE_LEFT) + ImGui.getStyle().getFramePaddingX() * 2;
+        searchBar.render(refreshWidth);
+        renderRefreshButton(refreshWidth);
         if (ImGui.beginChild("##assets_tree")) {
+            ImGui.pushID(userSearch.isEmpty() ? "browse" : "search");
             for (Tree tree : root.getChild().stream().sorted(Assets.ORDER).toList()) {
-                renderTree(tree);
+                if (isVisible(tree)) {
+                    renderTree(tree);
+                }
             }
+            ImGui.popID();
             contextMenu.renderEmptyPopup(root);
         }
         ImGui.endChild();
         renderDropTarget(root);
     }
 
-    private void renderRefreshButton() {
-        float buttonWidth =
-                ImGui.calcTextSizeX(Icons.ROTATE_LEFT) + ImGui.getStyle().getFramePaddingX() * 2;
+    private void renderRefreshButton(float buttonWidth) {
+        ImGui.sameLine();
         ImGui.setCursorPosX(ImGui.getCursorPosX() + ImGui.getContentRegionAvailX() - buttonWidth);
         if (ImGui.button(Icons.ROTATE_LEFT)) {
             StudioShortcutsClient.REFRESH.run();
         }
+    }
+
+    private boolean isVisible(Tree tree) {
+        if (userSearch.isEmpty()) {
+            return true;
+        }
+        if (tree.isDirectory()) {
+            return tree.getName().toLowerCase().contains(userSearch)
+                    || tree.getChild().stream().anyMatch(this::isVisible);
+        }
+        return tree.getNameWithoutExtension().toLowerCase().contains(userSearch);
     }
 
     private void renderTree(Tree tree) {
@@ -95,6 +115,9 @@ public class AssetsClient implements ImGuiRenderableClient {
             flags |= ImGuiTreeNodeFlags.AllowOverlap;
         }
 
+        if (tree.isDirectory() && !userSearch.isEmpty()) {
+            ImGui.setNextItemOpen(true, ImGuiCond.Always);
+        }
         boolean open = ImGui.treeNodeEx("/" + tree.getPath(), flags, isRenaming ? "" : tree.resolveName());
 
         if (ImGui.beginDragDropSource()) {
@@ -115,7 +138,9 @@ public class AssetsClient implements ImGuiRenderableClient {
         if (!open || !tree.isDirectory()) return;
 
         for (Tree child : tree.getChild().stream().sorted(Assets.ORDER).toList()) {
-            renderTree(child);
+            if (isVisible(child)) {
+                renderTree(child);
+            }
         }
         ImGui.treePop();
     }
