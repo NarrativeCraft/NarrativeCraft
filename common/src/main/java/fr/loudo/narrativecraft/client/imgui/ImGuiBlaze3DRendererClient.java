@@ -379,10 +379,13 @@ public class ImGuiBlaze3DRendererClient {
                     continue;
                 }
 
-                final int scissorX = (int) clipMinX;
-                final int scissorY = (int) (fbHeight - clipMaxY);
-                final int scissorW = (int) (clipMaxX - clipMinX);
-                final int scissorH = (int) (clipMaxY - clipMinY);
+                final int scissorX = Math.max(0, (int) clipMinX);
+                final int scissorY = Math.max(0, (int) (fbHeight - clipMaxY));
+                final int scissorW = Math.min(fbWidth, (int) clipMaxX) - scissorX;
+                final int scissorH = Math.min(fbHeight, (int) (fbHeight - clipMinY)) - scissorY;
+                if (scissorW <= 0 || scissorH <= 0) {
+                    continue;
+                }
 
                 renderPass.enableScissor(scissorX, scissorY, scissorW, scissorH);
 
