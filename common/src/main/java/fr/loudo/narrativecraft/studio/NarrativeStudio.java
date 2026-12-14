@@ -25,6 +25,8 @@ import net.minecraft.server.level.ServerPlayer;
 
 public class NarrativeStudio {
 
+    public static final int PACKET_MAX_SIZE = 5_242_880;
+
     public static final NarrativeStudio INSTANCE = new NarrativeStudio();
 
     private final List<ServerPlayer> players = new ArrayList<>();

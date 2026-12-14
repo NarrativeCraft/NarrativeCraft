@@ -18,6 +18,7 @@
 
 package fr.loudo.narrativecraft.client.network;
 
+import fr.loudo.narrativecraft.studio.NarrativeStudio;
 import fr.loudo.narrativecraft.util.Util;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -26,14 +27,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public record C2SSaveScene(String directory, String sceneJson) implements CustomPacketPayload {
 
-    public static final int MAX_SIZE = 5_242_880;
-
     public static final Type<C2SSaveScene> TYPE = new Type<>(Util.buildId("save_scene"));
 
     public static final StreamCodec<ByteBuf, C2SSaveScene> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
             C2SSaveScene::directory,
-            ByteBufCodecs.stringUtf8(MAX_SIZE),
+            ByteBufCodecs.stringUtf8(NarrativeStudio.PACKET_MAX_SIZE),
             C2SSaveScene::sceneJson,
             C2SSaveScene::new);
 

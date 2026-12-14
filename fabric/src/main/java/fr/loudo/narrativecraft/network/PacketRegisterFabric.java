@@ -29,6 +29,7 @@ import fr.loudo.narrativecraft.client.network.C2SSaveScene;
 import fr.loudo.narrativecraft.client.network.C2SStudioToggle;
 import fr.loudo.narrativecraft.client.network.handlers.ClientPacketHandler;
 import fr.loudo.narrativecraft.network.handlers.ServerPacketHandler;
+import fr.loudo.narrativecraft.studio.NarrativeStudio;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -79,15 +80,16 @@ public class PacketRegisterFabric {
                 (packet, context) -> ServerPacketHandler.requestFileDeletion(packet, context.player()));
 
         PayloadTypeRegistry.serverboundPlay()
-                .registerLarge(C2SSaveScene.TYPE, C2SSaveScene.STREAM_CODEC, C2SSaveScene.MAX_SIZE);
+                .registerLarge(C2SSaveScene.TYPE, C2SSaveScene.STREAM_CODEC, NarrativeStudio.PACKET_MAX_SIZE);
         ServerPlayNetworking.registerGlobalReceiver(
                 C2SSaveScene.TYPE, (packet, context) -> ServerPacketHandler.saveScene(packet, context.player()));
 
-        PayloadTypeRegistry.clientboundPlay().registerLarge(S2CInitTree.TYPE, S2CInitTree.STREAM_CODEC, 5_242_880);
         PayloadTypeRegistry.clientboundPlay()
-                .registerLarge(S2COpenScene.TYPE, S2COpenScene.STREAM_CODEC, S2COpenScene.MAX_SIZE);
+                .registerLarge(S2CInitTree.TYPE, S2CInitTree.STREAM_CODEC, NarrativeStudio.PACKET_MAX_SIZE);
         PayloadTypeRegistry.clientboundPlay()
-                .registerLarge(S2CSceneData.TYPE, S2CSceneData.STREAM_CODEC, S2CSceneData.MAX_SIZE);
+                .registerLarge(S2COpenScene.TYPE, S2COpenScene.STREAM_CODEC, NarrativeStudio.PACKET_MAX_SIZE);
+        PayloadTypeRegistry.clientboundPlay()
+                .registerLarge(S2CSceneData.TYPE, S2CSceneData.STREAM_CODEC, NarrativeStudio.PACKET_MAX_SIZE);
         PayloadTypeRegistry.clientboundPlay().register(S2CToast.TYPE, S2CToast.STREAM_CODEC);
     }
 

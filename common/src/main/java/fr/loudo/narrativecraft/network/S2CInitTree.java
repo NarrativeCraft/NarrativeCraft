@@ -18,6 +18,7 @@
 
 package fr.loudo.narrativecraft.network;
 
+import fr.loudo.narrativecraft.studio.NarrativeStudio;
 import fr.loudo.narrativecraft.util.Util;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -26,12 +27,10 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 public record S2CInitTree(String treeJson) implements CustomPacketPayload {
 
-    public static final int MAX_SIZE = 5_242_880;
-
     public static final Type<S2CInitTree> TYPE = new Type<>(Util.buildId("init_tree"));
 
-    public static final StreamCodec<ByteBuf, S2CInitTree> STREAM_CODEC =
-            StreamCodec.composite(ByteBufCodecs.stringUtf8(MAX_SIZE), S2CInitTree::treeJson, S2CInitTree::new);
+    public static final StreamCodec<ByteBuf, S2CInitTree> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.stringUtf8(NarrativeStudio.PACKET_MAX_SIZE), S2CInitTree::treeJson, S2CInitTree::new);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
