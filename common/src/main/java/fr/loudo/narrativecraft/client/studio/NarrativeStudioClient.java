@@ -49,7 +49,7 @@ public class NarrativeStudioClient {
     private final NarrativeStudioShortcutsClient shortcuts = new NarrativeStudioShortcutsClient();
     private final TabsManagerClient tabsManager = new TabsManagerClient();
     private final AssetsClient assets = new AssetsClient();
-    private NarrativeStudioOptionsClient options = new NarrativeStudioOptionsClient();
+    private final NarrativeStudioOptionsClient options = new NarrativeStudioOptionsClient();
 
     private NarrativeStudioClient() {}
 
@@ -123,7 +123,9 @@ public class NarrativeStudioClient {
         ImGuiClient.getInstance().addOverlay(LayoutWindowsClient.getInstance());
         ImGuiClient.getInstance().setFullWindowOutput(LayoutWindowsClient.getInstance()::drawGame);
         LayoutWindowsClient.getInstance().setGameAreaActive(true);
-        tabsManager.openNew();
+        if (tabsManager.getActiveTab() == null) {
+            tabsManager.openNew();
+        }
     }
 
     public void close() {
