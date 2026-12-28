@@ -241,8 +241,7 @@ public class ServerPacketHandler {
     }
 
     private static boolean hasPermission(ServerPlayer player) {
-        if (player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) return true;
-        return false;
+        return player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR);
     }
 
     private static void refuse(ServerPlayer player, String action, String path) {
