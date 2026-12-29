@@ -20,6 +20,7 @@ package fr.loudo.narrativecraft.api.studio.node;
 
 import fr.loudo.narrativecraft.api.studio.node.category.Category;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public abstract class Node {
@@ -65,6 +66,6 @@ public abstract class Node {
     }
 
     public List<Category> getCategories() {
-        return categories;
+        return Collections.unmodifiableList(categories);
     }
 }

@@ -22,8 +22,8 @@ import fr.loudo.narrativecraft.api.studio.node.property.FloatProperty;
 
 public class PositionCategory extends Category {
 
-    public PositionCategory(String id, String name) {
-        super(id, name);
+    public PositionCategory() {
+        super("position", "Position");
         addProperty(new FloatProperty("x", "X", 0.0f, 0.0f));
         addProperty(new FloatProperty("y", "Y", 0.0f, 0.0f));
         addProperty(new FloatProperty("z", "Z", 0.0f, 0.0f));

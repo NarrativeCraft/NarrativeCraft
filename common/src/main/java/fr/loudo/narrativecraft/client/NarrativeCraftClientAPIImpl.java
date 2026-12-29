@@ -20,9 +20,11 @@ package fr.loudo.narrativecraft.client;
 
 import fr.loudo.narrativecraft.api.client.NarrativeCraftClientAPI;
 import fr.loudo.narrativecraft.api.client.studio.menu.NarrativeMenuRegistryClient;
+import fr.loudo.narrativecraft.api.client.studio.property.PropertyRendererRegistryClient;
 import fr.loudo.narrativecraft.api.client.studio.shortcut.NarrativeShortcutRegistryClient;
 import fr.loudo.narrativecraft.registry.NarrativeMenuRegistryImpl;
 import fr.loudo.narrativecraft.registry.NarrativeShortcutRegistryImpl;
+import fr.loudo.narrativecraft.registry.PropertyRendererRegistryImpl;
 
 public class NarrativeCraftClientAPIImpl implements NarrativeCraftClientAPI {
 
@@ -34,5 +36,10 @@ public class NarrativeCraftClientAPIImpl implements NarrativeCraftClientAPI {
     @Override
     public NarrativeShortcutRegistryClient shortcuts() {
         return NarrativeShortcutRegistryImpl.getInstance();
+    }
+
+    @Override
+    public PropertyRendererRegistryClient propertyRenderers() {
+        return PropertyRendererRegistryImpl.getInstance();
     }
 }

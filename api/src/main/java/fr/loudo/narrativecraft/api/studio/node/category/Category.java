@@ -20,6 +20,7 @@ package fr.loudo.narrativecraft.api.studio.node.category;
 
 import fr.loudo.narrativecraft.api.studio.node.property.Property;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public abstract class Category {
@@ -43,11 +44,11 @@ public abstract class Category {
     }
 
     public List<Category> getSubCategories() {
-        return subCategories;
+        return Collections.unmodifiableList(subCategories);
     }
 
     public List<Property<?>> getProperties() {
-        return properties;
+        return Collections.unmodifiableList(properties);
     }
 
     protected void addSubCategory(Category subCategory) {
@@ -66,7 +67,7 @@ public abstract class Category {
         properties.remove(property);
     }
 
-    public <T extends Category> T findCategory(Class<T> categoryType) {
+    public <T extends Category> T findSubCategory(Class<T> categoryType) {
         for (Category subCategory : subCategories) {
             if (categoryType.isInstance(subCategory)) {
                 return categoryType.cast(subCategory);

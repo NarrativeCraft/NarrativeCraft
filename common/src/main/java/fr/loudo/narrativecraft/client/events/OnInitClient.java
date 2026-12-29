@@ -21,6 +21,7 @@ package fr.loudo.narrativecraft.client.events;
 import fr.loudo.narrativecraft.client.registry.TreeIconFileRegistryImpl;
 import fr.loudo.narrativecraft.client.studio.shortcut.StudioShortcutsClient;
 import fr.loudo.narrativecraft.registry.NarrativeMenuRegistryImpl;
+import fr.loudo.narrativecraft.registry.PropertyRendererRegistryImpl;
 
 public class OnInitClient {
 
@@ -28,5 +29,6 @@ public class OnInitClient {
         NarrativeMenuRegistryImpl.initialize();
         StudioShortcutsClient.initialize();
         TreeIconFileRegistryImpl.initialize();
+        PropertyRendererRegistryImpl.initialize();
     }
 }

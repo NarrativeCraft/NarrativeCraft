@@ -29,6 +29,7 @@ import fr.loudo.narrativecraft.client.studio.options.NarrativeStudioOptionsClien
 import fr.loudo.narrativecraft.client.studio.shortcut.NarrativeStudioShortcutsClient;
 import fr.loudo.narrativecraft.client.studio.tab.TabsManagerClient;
 import fr.loudo.narrativecraft.platform.Services;
+import fr.loudo.narrativecraft.registry.PropertyRendererRegistryImpl;
 import fr.loudo.narrativecraft.studio.assets.Tree;
 import imgui.ImGui;
 import net.minecraft.client.CameraType;
@@ -103,6 +104,7 @@ public class NarrativeStudioClient {
 
     public void open() {
         if (MINECRAFT.level == null || !MINECRAFT.hasSingleplayerServer() || MINECRAFT.player == null) return;
+        PropertyRendererRegistryImpl.getInstance().lock();
         MINECRAFT.gui.setScreen(null);
         isOpened = true;
         isMoving = false;

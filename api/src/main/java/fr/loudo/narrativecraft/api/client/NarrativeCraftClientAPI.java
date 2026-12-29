@@ -19,6 +19,7 @@
 package fr.loudo.narrativecraft.api.client;
 
 import fr.loudo.narrativecraft.api.client.studio.menu.NarrativeMenuRegistryClient;
+import fr.loudo.narrativecraft.api.client.studio.property.PropertyRendererRegistryClient;
 import fr.loudo.narrativecraft.api.client.studio.shortcut.NarrativeShortcutRegistryClient;
 
 /**
@@ -36,4 +37,10 @@ public interface NarrativeCraftClientAPI {
      * @return the registry where to register your studio keyboard shortcuts
      */
     NarrativeShortcutRegistryClient shortcuts();
+
+    /**
+     * @return the registry where to register your property renderers, used to display
+     * your own property types in the studio inspector
+     */
+    PropertyRendererRegistryClient propertyRenderers();
 }

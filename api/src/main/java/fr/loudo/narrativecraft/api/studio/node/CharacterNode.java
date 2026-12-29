@@ -21,15 +21,8 @@ package fr.loudo.narrativecraft.api.studio.node;
 import fr.loudo.narrativecraft.api.studio.node.category.PositionCategory;
 
 public class CharacterNode extends Node {
-
-    private final PositionCategory positionCategory = new PositionCategory("position", "Position");
-
     public CharacterNode(String id, String name, String description) {
         super(id, name, description);
-        addCategory(positionCategory);
-    }
-
-    public PositionCategory getPositionCategory() {
-        return positionCategory;
+        addCategory(new PositionCategory());
     }
 }

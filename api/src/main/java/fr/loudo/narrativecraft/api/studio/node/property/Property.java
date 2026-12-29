@@ -21,8 +21,8 @@ package fr.loudo.narrativecraft.api.studio.node.property;
 public class Property<T> {
 
     private final String id;
+    private final T defaultValue;
     private String name;
-    private T defaultValue;
     private T value;
 
     public Property(String id, String name, T defaultValue, T value) {
@@ -46,10 +46,6 @@ public class Property<T> {
 
     public T getDefaultValue() {
         return defaultValue;
-    }
-
-    public void setDefaultValue(T defaultValue) {
-        this.defaultValue = defaultValue;
     }
 
     public T getValue() {
