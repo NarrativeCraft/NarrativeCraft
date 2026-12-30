@@ -21,6 +21,10 @@ package fr.loudo.narrativecraft.api.studio.node.property;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+/**
+ * A typed value stored in a category, with a stable identifier, display name, and default value.
+ * Subclasses define how the value is serialized to and loaded from JSON.
+ */
 public abstract class Property<T> {
 
     protected final String id;
@@ -58,7 +62,13 @@ public abstract class Property<T> {
         this.value = value;
     }
 
+    /**
+     * Serializes the current value into a JSON object.
+     */
     public abstract JsonObject save();
 
+    /**
+     * Loads the property value from a JSON element.
+     */
     public abstract void load(JsonElement jsonElement);
 }

@@ -28,8 +28,14 @@ import java.util.Map;
 import net.minecraft.resources.Identifier;
 
 // TODO: Make this typesafe
+/**
+ * Serializes categories and their properties to JSON and deserializes JSON into new category instances.
+ */
 public class CategoryIO {
 
+    /**
+     * Serializes a category, its properties, and all of its subcategories.
+     */
     public JsonObject serialize(Category category) {
         JsonObject object = new JsonObject();
         object.addProperty("id", category.getId().toString());
@@ -51,6 +57,12 @@ public class CategoryIO {
         return object;
     }
 
+    /**
+     * Creates a category through the category registry and loads its properties and subcategories.
+     *
+     * <p>If the JSON contains a {@code subCategories} array, the category's default subcategories
+     * are replaced by those from the array.
+     */
     public Category deserialize(JsonObject object) {
         Identifier id = Identifier.parse(object.get("id").getAsString());
         Category category = NarrativeCraftAPI.server().categories().create(id);

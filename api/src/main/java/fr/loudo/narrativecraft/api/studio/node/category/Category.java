@@ -24,6 +24,11 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.resources.Identifier;
 
+/**
+ * A uniquely identified group of properties that can contain nested categories.
+ *
+ * <p>Subclasses populate their properties and nested categories through the protected mutators.
+ */
 public abstract class Category {
 
     private final Identifier id;
@@ -44,10 +49,16 @@ public abstract class Category {
         return name;
     }
 
+    /**
+     * Returns an unmodifiable view of the direct subcategories.
+     */
     public List<Category> getSubCategories() {
         return Collections.unmodifiableList(subCategories);
     }
 
+    /**
+     * Returns an unmodifiable view of the properties.
+     */
     public List<Property<?>> getProperties() {
         return Collections.unmodifiableList(properties);
     }
@@ -68,6 +79,9 @@ public abstract class Category {
         properties.remove(property);
     }
 
+    /**
+     * Returns the first direct subcategory of the requested type, or {@code null} if none exists.
+     */
     public <T extends Category> T findSubCategory(Class<T> categoryType) {
         for (Category subCategory : subCategories) {
             if (categoryType.isInstance(subCategory)) {
@@ -77,6 +91,9 @@ public abstract class Category {
         return null;
     }
 
+    /**
+     * Returns the property with the given ID and requested type, or {@code null} if none exists.
+     */
     public <T extends Property<?>> T findProperty(String id, Class<T> propertyType) {
         for (Property<?> property : properties) {
             if (property.getId().equals(id) && propertyType.isInstance(property)) {
