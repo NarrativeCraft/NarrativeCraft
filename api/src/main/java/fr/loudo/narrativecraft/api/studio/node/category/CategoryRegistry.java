@@ -21,9 +21,22 @@ package fr.loudo.narrativecraft.api.studio.node.category;
 import java.util.function.Supplier;
 import net.minecraft.resources.Identifier;
 
+/**
+ * Registry of category factories, keyed by category identifier.
+ */
 public interface CategoryRegistry {
 
+    /**
+     * Registers the factory used to create categories with the given identifier.
+     *
+     * @throws IllegalArgumentException if the identifier is already registered
+     */
     void register(Identifier id, Supplier<? extends Category> factory);
 
+    /**
+     * Creates a new category using the factory registered for the given identifier.
+     *
+     * @throws IllegalArgumentException if no category is registered for the identifier
+     */
     Category create(Identifier id);
 }
