@@ -26,6 +26,7 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.*;
 import com.mojang.renderpearl.api.textures.*;
+import fr.loudo.narrativecraft.NarrativeCraftMod;
 import imgui.ImDrawData;
 import imgui.ImFontAtlas;
 import imgui.ImGui;
@@ -48,7 +49,8 @@ import org.slf4j.LoggerFactory;
  */
 public class ImGuiBlaze3DRendererClient {
     private static final Logger LOGGER = LoggerFactory.getLogger(ImGuiBlaze3DRendererClient.class);
-    private static final Identifier IMGUI_SHADER_ID = Identifier.fromNamespaceAndPath("narrativecraft", "core/imgui");
+    private static final Identifier IMGUI_SHADER_ID =
+            Identifier.fromNamespaceAndPath(NarrativeCraftMod.MOD_ID, "core/imgui");
 
     /**
      * ImDrawVert layout: pos(2f) + uv(2f) + col(4ub) = 20 bytes

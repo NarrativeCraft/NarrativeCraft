@@ -19,11 +19,13 @@
 package fr.loudo.narrativecraft.api;
 
 import fr.loudo.narrativecraft.api.client.NarrativeCraftClientAPI;
+import fr.loudo.narrativecraft.api.server.NarrativeCraftServerAPI;
 import java.util.ServiceLoader;
 
 public class NarrativeCraftAPI {
 
     public static final Integer VERSION = 1;
+    public static final String MOD_ID = "narrativecraft";
 
     /**
      * Only call it on the client.
@@ -32,6 +34,21 @@ public class NarrativeCraftAPI {
      */
     public static NarrativeCraftClientAPI client() {
         return ClientHolder.INSTANCE;
+    }
+
+    /**
+     * Only call it on the server.
+     *
+     * @return the server side API
+     */
+    public static NarrativeCraftServerAPI server() {
+        return ServerHolder.INSTANCE;
+    }
+
+    private static final class ServerHolder {
+        private static final NarrativeCraftServerAPI INSTANCE = ServiceLoader.load(NarrativeCraftServerAPI.class)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No NarrativeCraft server API implementation found"));
     }
 
     private static final class ClientHolder {

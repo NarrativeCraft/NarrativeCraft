@@ -18,8 +18,23 @@
 
 package fr.loudo.narrativecraft.api.studio.node.property;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 public class FloatProperty extends Property<Float> {
-    public FloatProperty(String id, String name, Float defaultValue, Float value) {
-        super(id, name, defaultValue, value);
+    public FloatProperty(String id, String name, Float defaultValue) {
+        super(id, name, defaultValue);
+    }
+
+    @Override
+    public JsonObject save() {
+        JsonObject object = new JsonObject();
+        object.addProperty(id, value);
+        return object;
+    }
+
+    @Override
+    public void load(JsonElement jsonElement) {
+        this.value = jsonElement.getAsFloat();
     }
 }

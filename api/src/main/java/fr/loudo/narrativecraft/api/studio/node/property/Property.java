@@ -18,18 +18,20 @@
 
 package fr.loudo.narrativecraft.api.studio.node.property;
 
-public class Property<T> {
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 
-    private final String id;
-    private final T defaultValue;
-    private String name;
-    private T value;
+public abstract class Property<T> {
 
-    public Property(String id, String name, T defaultValue, T value) {
+    protected final String id;
+    protected final T defaultValue;
+    protected String name;
+    protected T value;
+
+    public Property(String id, String name, T defaultValue) {
         this.id = id;
         this.name = name;
         this.defaultValue = defaultValue;
-        this.value = value;
     }
 
     public String getId() {
@@ -55,4 +57,8 @@ public class Property<T> {
     public void setValue(T value) {
         this.value = value;
     }
+
+    public abstract JsonObject save();
+
+    public abstract void load(JsonElement jsonElement);
 }

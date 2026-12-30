@@ -18,19 +18,18 @@
 
 package fr.loudo.narrativecraft.api.studio.node.category;
 
+import fr.loudo.narrativecraft.api.NarrativeCraftAPI;
 import fr.loudo.narrativecraft.api.studio.node.property.FloatProperty;
+import net.minecraft.resources.Identifier;
 
 public class PositionCategory extends Category {
 
     public PositionCategory() {
-        super("position", "Position");
-        addProperty(new FloatProperty("x", "X", 0.0f, 0.0f));
-        addProperty(new FloatProperty("y", "Y", 0.0f, 0.0f));
-        addProperty(new FloatProperty("z", "Z", 0.0f, 0.0f));
-    }
-
-    @Override
-    public String getName() {
-        return "Position";
+        super(
+                Identifier.fromNamespaceAndPath(NarrativeCraftAPI.MOD_ID, "node.category.position"),
+                "narrativecraft.studio.category.position");
+        addProperty(new FloatProperty("x", "X", 0.0f));
+        addProperty(new FloatProperty("y", "Y", 0.0f));
+        addProperty(new FloatProperty("z", "Z", 0.0f));
     }
 }

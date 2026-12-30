@@ -18,6 +18,7 @@
 
 package fr.loudo.narrativecraft;
 
+import fr.loudo.narrativecraft.registry.CategoryRegistryImpl;
 import fr.loudo.narrativecraft.registry.FileActionRegistryImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,7 @@ public class NarrativeCraftMod {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 
     public static void commonInit() {
+        CategoryRegistryImpl.initialize();
         FileActionRegistryImpl.initialize();
     }
 }

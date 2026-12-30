@@ -18,11 +18,17 @@
 
 package fr.loudo.narrativecraft.registry;
 
+import fr.loudo.narrativecraft.api.client.studio.property.IntPropertyRenderer;
 import fr.loudo.narrativecraft.api.client.studio.property.PropertyRenderer;
 import fr.loudo.narrativecraft.api.client.studio.property.PropertyRendererFactory;
 import fr.loudo.narrativecraft.api.client.studio.property.PropertyRendererRegistryClient;
+import fr.loudo.narrativecraft.api.client.studio.property.StringListPropertyRenderer;
+import fr.loudo.narrativecraft.api.client.studio.property.StringPropertyRenderer;
 import fr.loudo.narrativecraft.api.studio.node.property.FloatProperty;
+import fr.loudo.narrativecraft.api.studio.node.property.IntProperty;
 import fr.loudo.narrativecraft.api.studio.node.property.Property;
+import fr.loudo.narrativecraft.api.studio.node.property.StringListProperty;
+import fr.loudo.narrativecraft.api.studio.node.property.StringProperty;
 import fr.loudo.narrativecraft.client.studio.property.FloatPropertyRenderer;
 import java.util.HashMap;
 import java.util.Map;
@@ -40,6 +46,9 @@ public class PropertyRendererRegistryImpl implements PropertyRendererRegistryCli
 
     public static void initialize() {
         INSTANCE.register(FloatProperty.class, FloatPropertyRenderer::new);
+        INSTANCE.register(StringProperty.class, StringPropertyRenderer::new);
+        INSTANCE.register(IntProperty.class, IntPropertyRenderer::new);
+        INSTANCE.register(StringListProperty.class, StringListPropertyRenderer::new);
     }
 
     @Override

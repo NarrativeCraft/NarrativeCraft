@@ -22,20 +22,21 @@ import fr.loudo.narrativecraft.api.studio.node.property.Property;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.resources.Identifier;
 
 public abstract class Category {
 
-    private final String id;
+    private final Identifier id;
     private final String name;
     private final List<Category> subCategories = new ArrayList<>();
     private final List<Property<?>> properties = new ArrayList<>();
 
-    public Category(String id, String name) {
+    public Category(Identifier id, String name) {
         this.id = id;
         this.name = name;
     }
 
-    public String getId() {
+    public Identifier getId() {
         return id;
     }
 
